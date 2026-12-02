@@ -5,9 +5,11 @@ import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'data/database/database_helper.dart';
 import 'data/repositories/producto_repository_impl.dart';
+import 'data/repositories/proveedor_repository_impl.dart';
 import 'domain/services/pricing_service.dart';
 import 'presentation/screens/inventario_screen.dart';
 import 'presentation/viewmodels/inventario_viewmodel.dart';
+import 'presentation/viewmodels/proveedor_viewmodel.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,8 +19,17 @@ void main() {
   const pricing = PricingService(); // margen del 20 %
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => InventarioViewModel(repositorio, pricing),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => InventarioViewModel(repositorio, pricing),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ProveedorViewModel(
+            ProveedorRepositoryImpl(DatabaseHelper.instance),
+          )..cargarProveedores(),
+        ),
+      ],
       child: const PulperiaTulitaApp(),
     ),
   );
