@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../domain/entities/producto.dart';
 import '../viewmodels/inventario_viewmodel.dart';
 import '../widgets/producto_card.dart';
+import '../widgets/texto_ayuda.dart';
 import 'producto_form_screen.dart';
 
 /// Pantalla principal: lista de inventario con precios de venta calculados.
@@ -108,9 +109,10 @@ class _InventarioScreenState extends State<InventarioScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-            ok ? 'Producto eliminado' : (vm.error ?? 'Ocurrió un error.'),
-            style: const TextStyle(fontSize: 22)),
+        content: ok
+            ? const Text('Producto eliminado', style: TextStyle(fontSize: 22))
+            : TextoAyuda(vm.error ?? 'Ocurrió un error.',
+                style: const TextStyle(fontSize: 22)),
       ),
     );
   }
@@ -140,7 +142,7 @@ class _InventarioScreenState extends State<InventarioScreen> {
         textInputAction: TextInputAction.search,
         onChanged: (v) => setState(() => _filtro = v),
         decoration: InputDecoration(
-          hintText: 'Buscar producto',
+          hintText: '* Buscar producto',
           prefixIcon: const Icon(Icons.search, size: 32),
           suffixIcon: _filtro.isEmpty
               ? null
@@ -176,10 +178,16 @@ class _InventarioScreenState extends State<InventarioScreen> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(32),
-          child: Text(
-            'Todavía no hay productos.\nToque el botón verde para agregar el primero.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 24, height: 1.4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Todavía no hay productos.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 24, height: 1.4)),
+              TextoAyuda('Toque el botón verde para agregar el primero.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 24, height: 1.4)),
+            ],
           ),
         ),
       );

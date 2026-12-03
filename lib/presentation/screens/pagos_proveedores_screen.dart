@@ -114,7 +114,7 @@ class _PagoFormScreenState extends State<_PagoFormScreen> {
           ],
           onChanged: _seleccionarProveedor,
           validator: (valor) =>
-              valor == null ? 'Seleccione un proveedor' : null,
+              valor == null ? '* Seleccione un proveedor' : null,
         ),
         if (_proveedor != null)
           FutureBuilder(
@@ -161,7 +161,7 @@ class _PagoFormScreenState extends State<_PagoFormScreen> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: const InputDecoration(labelText: 'Monto'),
           validator: (valor) => Formato.leerCentavos(valor ?? '') == null
-              ? 'Ingrese un monto mayor que cero'
+              ? '* Ingrese un monto mayor que cero'
               : null,
         ),
         DropdownButtonFormField<MetodoPago>(

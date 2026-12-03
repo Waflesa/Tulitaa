@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../domain/entities/proveedor.dart';
 import '../viewmodels/proveedor_viewmodel.dart';
+import '../widgets/texto_ayuda.dart';
 
 class ProveedorFormScreen extends StatefulWidget {
   const ProveedorFormScreen({super.key});
@@ -29,7 +30,7 @@ class _ProveedorFormScreenState extends State<ProveedorFormScreen> {
 
   String? _validarLongitud(String? valor, int limite) {
     if ((valor?.trim().runes.length ?? 0) > limite) {
-      return 'Escriba hasta $limite caracteres';
+      return '* Escriba hasta $limite caracteres';
     }
     return null;
   }
@@ -89,7 +90,7 @@ class _ProveedorFormScreenState extends State<ProveedorFormScreen> {
                     decoration: const InputDecoration(labelText: 'Nombre'),
                     validator: (valor) {
                       if (valor == null || valor.trim().isEmpty) {
-                        return 'Escriba el nombre del proveedor';
+                        return '* Escriba el nombre del proveedor';
                       }
                       return _validarLongitud(valor, Proveedor.maxNombre);
                     },
@@ -122,7 +123,8 @@ class _ProveedorFormScreenState extends State<ProveedorFormScreen> {
                   if (_error != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: Semantics(liveRegion: true, child: Text(_error!)),
+                      child: Semantics(
+                          liveRegion: true, child: TextoAyuda(_error!)),
                     ),
                   FilledButton.icon(
                     onPressed: _guardando ? null : _guardar,

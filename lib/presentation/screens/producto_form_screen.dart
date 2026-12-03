@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formato.dart';
 import '../viewmodels/inventario_viewmodel.dart';
+import '../widgets/texto_ayuda.dart';
 import '../../domain/entities/producto.dart';
 
 /// Formulario para registrar un producto nuevo o editar uno existente.
@@ -85,7 +86,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(vm.error ?? 'Ocurrió un error.',
+          content: TextoAyuda(vm.error ?? 'Ocurrió un error.',
               style: const TextStyle(fontSize: 20)),
         ),
       );
@@ -115,10 +116,10 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Nombre del producto',
-                    hintText: 'Ej: Arroz 1 libra',
+                    hintText: '* Ej: Arroz 1 libra',
                   ),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Escriba el nombre del producto'
+                      ? '* Escriba el nombre del producto'
                       : null,
                 ),
                 const SizedBox(height: 20),
@@ -133,12 +134,12 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Costo de compra (C\$)',
-                    hintText: 'Ej: 18.50',
+                    hintText: '* Ej: 18.50',
                   ),
                   validator: (v) {
                     final costo = _leerCosto(v ?? '');
-                    if (costo == null) return 'Escriba el costo con números';
-                    if (costo <= 0) return 'El costo debe ser mayor que cero';
+                    if (costo == null) return '* Escriba el costo con números';
+                    if (costo <= 0) return '* El costo debe ser mayor que cero';
                     return null;
                   },
                 ),
@@ -153,7 +154,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                       .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                       .toList(),
                   onChanged: (v) => setState(() => _categoria = v),
-                  validator: (v) => v == null ? 'Escoja una categoría' : null,
+                  validator: (v) => v == null ? '* Escoja una categoría' : null,
                 ),
                 const SizedBox(height: 20),
                 TextFormField(
@@ -164,12 +165,12 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                   textInputAction: TextInputAction.done,
                   decoration: const InputDecoration(
                     labelText: 'Cantidad en stock',
-                    hintText: 'Ej: 24',
+                    hintText: '* Ej: 24',
                   ),
                   validator: (v) {
                     final n = int.tryParse((v ?? '').trim());
-                    if (n == null) return 'Escriba la cantidad con números';
-                    if (n < 0) return 'La cantidad no puede ser negativa';
+                    if (n == null) return '* Escriba la cantidad con números';
+                    if (n < 0) return '* La cantidad no puede ser negativa';
                     return null;
                   },
                 ),

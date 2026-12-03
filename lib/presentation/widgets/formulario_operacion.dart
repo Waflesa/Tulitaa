@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/utils/formato.dart';
 import '../../domain/entities/operacion.dart';
+import 'texto_ayuda.dart';
 
 class FormularioOperacion extends StatefulWidget {
   const FormularioOperacion({
@@ -64,7 +65,7 @@ class _FormularioOperacionState extends State<FormularioOperacion> {
                     const SizedBox(height: 14),
                   ],
                   if (_error != null)
-                    Semantics(liveRegion: true, child: Text(_error!)),
+                    Semantics(liveRegion: true, child: TextoAyuda(_error!)),
                   FilledButton(
                     onPressed: _guardando ? null : _guardar,
                     child: Text(_guardando ? 'GUARDANDO...' : 'GUARDAR'),

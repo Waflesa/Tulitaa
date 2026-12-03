@@ -5,6 +5,7 @@ import '../../core/utils/formato.dart';
 import '../../domain/entities/operacion.dart';
 import '../../domain/entities/producto.dart';
 import '../viewmodels/inventario_viewmodel.dart';
+import 'texto_ayuda.dart';
 
 class PartidasOperacion extends StatelessWidget {
   const PartidasOperacion({
@@ -44,7 +45,7 @@ class PartidasOperacion extends StatelessWidget {
             ),
           ),
         if (productos.isEmpty && lineas.isEmpty)
-          Text(esVenta
+          TextoAyuda(esVenta
               ? 'No hay productos disponibles para vender.'
               : 'Agregue productos al inventario antes de registrar la compra.'),
         FilledButton.tonal(
@@ -124,7 +125,7 @@ class _DialogoPartidaState extends State<_DialogoPartida> {
                 }
               }),
               validator: (valor) =>
-                  valor == null ? 'Seleccione un producto' : null,
+                  valor == null ? '* Seleccione un producto' : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -134,12 +135,12 @@ class _DialogoPartidaState extends State<_DialogoPartida> {
               validator: (valor) {
                 final cantidad = int.tryParse(valor?.trim() ?? '');
                 if (cantidad == null || cantidad < 1 || cantidad > 1000000) {
-                  return 'Ingrese de 1 a 1 000 000';
+                  return '* Ingrese de 1 a 1 000 000';
                 }
                 if (widget.esVenta &&
                     producto != null &&
                     cantidad > producto.stock) {
-                  return 'Disponibles: ${producto.stock}';
+                  return '* Disponibles: ${producto.stock}';
                 }
                 return null;
               },
@@ -154,7 +155,7 @@ class _DialogoPartidaState extends State<_DialogoPartida> {
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(labelText: 'Costo unitario'),
                 validator: (texto) => Formato.leerCentavos(texto ?? '') == null
-                    ? 'Ingrese un costo válido'
+                    ? '* Ingrese un costo válido'
                     : null,
               ),
           ],

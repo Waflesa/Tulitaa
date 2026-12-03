@@ -8,6 +8,7 @@ import '../viewmodels/proveedor_viewmodel.dart';
 import '../widgets/formulario_operacion.dart';
 import '../widgets/lista_operaciones.dart';
 import '../widgets/partidas_operacion.dart';
+import '../widgets/texto_ayuda.dart';
 
 class ComprasScreen extends StatefulWidget {
   const ComprasScreen({super.key});
@@ -33,7 +34,7 @@ class _ComprasScreenState extends State<ComprasScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(error is OperacionInvalida
+          content: TextoAyuda(error is OperacionInvalida
               ? error.mensaje
               : 'No se pudo registrar la recepción.'),
         ));
@@ -149,10 +150,10 @@ class _CompraFormScreenState extends State<_CompraFormScreen> {
           ],
           onChanged: (valor) => setState(() => _proveedor = valor),
           validator: (valor) =>
-              valor == null ? 'Seleccione un proveedor' : null,
+              valor == null ? '* Seleccione un proveedor' : null,
         ),
         if (!proveedores.cargando && proveedores.proveedores.isEmpty)
-          const Text('Registre un proveedor antes de guardar la compra.'),
+          const TextoAyuda('Registre un proveedor antes de guardar la compra.'),
         FechaBoton(
           etiqueta: 'Fecha de compra',
           fecha: _fecha,
