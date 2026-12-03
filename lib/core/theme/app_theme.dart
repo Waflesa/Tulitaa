@@ -51,11 +51,9 @@ class AppTheme {
         filled: true,
         fillColor: Colors.white,
         labelStyle: const TextStyle(fontSize: 22),
-        hintStyle:
-            TextStyle(color: scheme.onSurfaceVariant.withValues(alpha: 0.9)),
         errorStyle: TextStyle(
           fontSize: 18,
-          color: scheme.error.withValues(alpha: 0.9),
+          color: scheme.error,
         ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 18, vertical: 20),

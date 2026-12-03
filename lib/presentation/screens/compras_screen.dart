@@ -149,8 +149,9 @@ class _CompraFormScreenState extends State<_CompraFormScreen> {
                       Text(proveedor.nombre, overflow: TextOverflow.ellipsis)),
           ],
           onChanged: (valor) => setState(() => _proveedor = valor),
+          errorBuilder: TextoAyuda.validacion,
           validator: (valor) =>
-              valor == null ? '* Seleccione un proveedor' : null,
+              valor == null ? 'Seleccione un proveedor' : null,
         ),
         if (!proveedores.cargando && proveedores.proveedores.isEmpty)
           const TextoAyuda('Registre un proveedor antes de guardar la compra.'),

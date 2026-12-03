@@ -116,10 +116,11 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Nombre del producto',
-                    hintText: '* Ej: Arroz 1 libra',
+                    hint: TextoAyuda.pista('Ej: Arroz 1 libra'),
                   ),
+                  errorBuilder: TextoAyuda.validacion,
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? '* Escriba el nombre del producto'
+                      ? 'Escriba el nombre del producto'
                       : null,
                 ),
                 const SizedBox(height: 20),
@@ -134,12 +135,13 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Costo de compra (C\$)',
-                    hintText: '* Ej: 18.50',
+                    hint: TextoAyuda.pista('Ej: 18.50'),
                   ),
+                  errorBuilder: TextoAyuda.validacion,
                   validator: (v) {
                     final costo = _leerCosto(v ?? '');
-                    if (costo == null) return '* Escriba el costo con números';
-                    if (costo <= 0) return '* El costo debe ser mayor que cero';
+                    if (costo == null) return 'Escriba el costo con números';
+                    if (costo <= 0) return 'El costo debe ser mayor que cero';
                     return null;
                   },
                 ),
@@ -154,7 +156,8 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                       .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                       .toList(),
                   onChanged: (v) => setState(() => _categoria = v),
-                  validator: (v) => v == null ? '* Escoja una categoría' : null,
+                  errorBuilder: TextoAyuda.validacion,
+                  validator: (v) => v == null ? 'Escoja una categoría' : null,
                 ),
                 const SizedBox(height: 20),
                 TextFormField(
@@ -165,12 +168,13 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                   textInputAction: TextInputAction.done,
                   decoration: const InputDecoration(
                     labelText: 'Cantidad en stock',
-                    hintText: '* Ej: 24',
+                    hint: TextoAyuda.pista('Ej: 24'),
                   ),
+                  errorBuilder: TextoAyuda.validacion,
                   validator: (v) {
                     final n = int.tryParse((v ?? '').trim());
-                    if (n == null) return '* Escriba la cantidad con números';
-                    if (n < 0) return '* La cantidad no puede ser negativa';
+                    if (n == null) return 'Escriba la cantidad con números';
+                    if (n < 0) return 'La cantidad no puede ser negativa';
                     return null;
                   },
                 ),

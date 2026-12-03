@@ -124,23 +124,25 @@ class _DialogoPartidaState extends State<_DialogoPartida> {
                   _costo.text = nuevo.costo.toStringAsFixed(2);
                 }
               }),
+              errorBuilder: TextoAyuda.validacion,
               validator: (valor) =>
-                  valor == null ? '* Seleccione un producto' : null,
+                  valor == null ? 'Seleccione un producto' : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _cantidad,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(labelText: 'Cantidad'),
+              errorBuilder: TextoAyuda.validacion,
               validator: (valor) {
                 final cantidad = int.tryParse(valor?.trim() ?? '');
                 if (cantidad == null || cantidad < 1 || cantidad > 1000000) {
-                  return '* Ingrese de 1 a 1 000 000';
+                  return 'Ingrese de 1 a 1 000 000';
                 }
                 if (widget.esVenta &&
                     producto != null &&
                     cantidad > producto.stock) {
-                  return '* Disponibles: ${producto.stock}';
+                  return 'Disponibles: ${producto.stock}';
                 }
                 return null;
               },
@@ -154,8 +156,9 @@ class _DialogoPartidaState extends State<_DialogoPartida> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(labelText: 'Costo unitario'),
+                errorBuilder: TextoAyuda.validacion,
                 validator: (texto) => Formato.leerCentavos(texto ?? '') == null
-                    ? '* Ingrese un costo válido'
+                    ? 'Ingrese un costo válido'
                     : null,
               ),
           ],

@@ -30,7 +30,7 @@ class _ProveedorFormScreenState extends State<ProveedorFormScreen> {
 
   String? _validarLongitud(String? valor, int limite) {
     if ((valor?.trim().runes.length ?? 0) > limite) {
-      return '* Escriba hasta $limite caracteres';
+      return 'Escriba hasta $limite caracteres';
     }
     return null;
   }
@@ -88,9 +88,10 @@ class _ProveedorFormScreenState extends State<ProveedorFormScreen> {
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(labelText: 'Nombre'),
+                    errorBuilder: TextoAyuda.validacion,
                     validator: (valor) {
                       if (valor == null || valor.trim().isEmpty) {
-                        return '* Escriba el nombre del proveedor';
+                        return 'Escriba el nombre del proveedor';
                       }
                       return _validarLongitud(valor, Proveedor.maxNombre);
                     },
@@ -104,6 +105,7 @@ class _ProveedorFormScreenState extends State<ProveedorFormScreen> {
                     decoration: const InputDecoration(
                       labelText: 'Teléfono (opcional)',
                     ),
+                    errorBuilder: TextoAyuda.validacion,
                     validator: (valor) =>
                         _validarLongitud(valor, Proveedor.maxTelefono),
                   ),
@@ -116,6 +118,7 @@ class _ProveedorFormScreenState extends State<ProveedorFormScreen> {
                     decoration: const InputDecoration(
                       labelText: 'Persona de contacto (opcional)',
                     ),
+                    errorBuilder: TextoAyuda.validacion,
                     validator: (valor) =>
                         _validarLongitud(valor, Proveedor.maxContacto),
                   ),

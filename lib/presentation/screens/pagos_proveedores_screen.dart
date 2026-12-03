@@ -7,6 +7,7 @@ import '../viewmodels/compra_proveedor_viewmodel.dart';
 import '../viewmodels/proveedor_viewmodel.dart';
 import '../widgets/formulario_operacion.dart';
 import '../widgets/lista_operaciones.dart';
+import '../widgets/texto_ayuda.dart';
 
 class PagosProveedoresScreen extends StatelessWidget {
   const PagosProveedoresScreen({super.key});
@@ -113,8 +114,9 @@ class _PagoFormScreenState extends State<_PagoFormScreen> {
                       Text(proveedor.nombre, overflow: TextOverflow.ellipsis)),
           ],
           onChanged: _seleccionarProveedor,
+          errorBuilder: TextoAyuda.validacion,
           validator: (valor) =>
-              valor == null ? '* Seleccione un proveedor' : null,
+              valor == null ? 'Seleccione un proveedor' : null,
         ),
         if (_proveedor != null)
           FutureBuilder(
@@ -160,8 +162,9 @@ class _PagoFormScreenState extends State<_PagoFormScreen> {
           controller: _monto,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: const InputDecoration(labelText: 'Monto'),
+          errorBuilder: TextoAyuda.validacion,
           validator: (valor) => Formato.leerCentavos(valor ?? '') == null
-              ? '* Ingrese un monto mayor que cero'
+              ? 'Ingrese un monto mayor que cero'
               : null,
         ),
         DropdownButtonFormField<MetodoPago>(

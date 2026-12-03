@@ -142,7 +142,7 @@ class _InventarioScreenState extends State<InventarioScreen> {
         textInputAction: TextInputAction.search,
         onChanged: (v) => setState(() => _filtro = v),
         decoration: InputDecoration(
-          hintText: '* Buscar producto',
+          hint: const TextoAyuda.pista('Buscar producto'),
           prefixIcon: const Icon(Icons.search, size: 32),
           suffixIcon: _filtro.isEmpty
               ? null
