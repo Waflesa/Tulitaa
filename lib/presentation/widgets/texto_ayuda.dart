@@ -27,22 +27,26 @@ class TextoAyuda extends StatelessWidget {
     final efectivo = DefaultTextStyle.of(context).style.merge(estilo);
     return Opacity(
       opacity: 0.9,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(
-            child: Icon(
-              Icons.error_outline,
-              size: efectivo.fontSize,
-              color: efectivo.color,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 6),
+                child: Icon(
+                  Icons.error_outline,
+                  size: efectivo.fontSize,
+                  color: efectivo.color,
+                ),
+              ),
             ),
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(texto, style: estilo, textAlign: textAlign),
-          ),
-        ],
+            TextSpan(text: texto),
+          ],
+        ),
+        style: estilo,
+        textAlign: textAlign,
+        semanticsLabel: texto,
       ),
     );
   }

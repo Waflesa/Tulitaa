@@ -17,7 +17,8 @@ void main() {
     await tester.tap(find.text('GUARDAR'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Escriba el nombre del proveedor'), findsOneWidget);
+    expect(
+        find.textContaining('Escriba el nombre del proveedor'), findsOneWidget);
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
     expect(repositorio.guardados, isEmpty);
 
@@ -47,7 +48,9 @@ void main() {
     await tester.tap(find.text('GUARDAR'));
     await tester.pumpAndSettle();
 
-    expect(find.text('No se pudo guardar el proveedor. Intente de nuevo.'),
+    expect(
+        find.textContaining(
+            'No se pudo guardar el proveedor. Intente de nuevo.'),
         findsOneWidget);
     expect(find.text('Distribuidora Luna'), findsOneWidget);
     expect(repositorio.guardados, isEmpty);
