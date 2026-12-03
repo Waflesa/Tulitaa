@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_constants.dart';
 import '../../domain/entities/producto.dart';
 import '../viewmodels/inventario_viewmodel.dart';
 import '../widgets/producto_card.dart';
 import 'producto_form_screen.dart';
-import 'proveedores_pagos_screen.dart';
 
 /// Pantalla principal: lista de inventario con precios de venta calculados.
 class InventarioScreen extends StatefulWidget {
@@ -19,15 +17,6 @@ class InventarioScreen extends StatefulWidget {
 class _InventarioScreenState extends State<InventarioScreen> {
   final _busquedaCtrl = TextEditingController();
   String _filtro = '';
-
-  @override
-  void initState() {
-    super.initState();
-    // Carga inicial al abrir la app.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => context.read<InventarioViewModel>().cargarProductos(),
-    );
-  }
 
   @override
   void dispose() {
@@ -131,27 +120,8 @@ class _InventarioScreenState extends State<InventarioScreen> {
     final vm = context.watch<InventarioViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppConstants.appName)),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: FilledButton.tonalIcon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const ProveedoresPagosScreen(),
-                  ),
-                ),
-                icon: const Icon(Icons.local_shipping_outlined),
-                label: const Text('PROVEEDORES'),
-              ),
-            ),
-            Expanded(child: _cuerpo(vm)),
-          ],
-        ),
-      ),
+      appBar: AppBar(title: const Text('Inventario')),
+      body: SafeArea(child: _cuerpo(vm)),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _abrirFormulario,

@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'data/database/database_helper.dart';
+import 'data/repositories/operaciones_repository_impl.dart';
 import 'data/repositories/producto_repository_impl.dart';
 import 'data/repositories/proveedor_repository_impl.dart';
 import 'domain/services/pricing_service.dart';
-import 'presentation/screens/inventario_screen.dart';
+import 'domain/repositories/operaciones_repository.dart';
+import 'presentation/screens/inicio_screen.dart';
+import 'presentation/viewmodels/compra_proveedor_viewmodel.dart';
 import 'presentation/viewmodels/inventario_viewmodel.dart';
 import 'presentation/viewmodels/proveedor_viewmodel.dart';
 
@@ -21,8 +25,18 @@ void main() {
   runApp(
     MultiProvider(
       providers: [
+        Provider<OperacionesRepository>(
+          create: (_) => OperacionesRepositoryImpl(DatabaseHelper.instance),
+        ),
         ChangeNotifierProvider(
-          create: (_) => InventarioViewModel(repositorio, pricing),
+          create: (_) =>
+              InventarioViewModel(repositorio, pricing)..cargarProductos(),
+        ),
+        Provider(
+          create: (context) => CompraProveedorViewModel(
+            context.read<OperacionesRepository>(),
+            context.read<InventarioViewModel>(),
+          ),
         ),
         ChangeNotifierProvider(
           create: (_) => ProveedorViewModel(
@@ -42,9 +56,11 @@ class PulperiaTulitaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: AppConstants.appName,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: const [Locale('es', 'NI')],
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const InventarioScreen(),
+      home: const InicioScreen(),
     );
   }
 }

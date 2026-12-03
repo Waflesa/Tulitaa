@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../viewmodels/proveedor_viewmodel.dart';
+import 'pagos_proveedores_screen.dart';
 import 'proveedor_form_screen.dart';
 
 class ProveedoresPagosScreen extends StatelessWidget {
@@ -36,6 +37,15 @@ class ProveedoresPagosScreen extends StatelessWidget {
                     : () => _abrirFormulario(context),
                 icon: const Icon(Icons.add),
                 label: const Text('AGREGAR PROVEEDOR'),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.tonal(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const PagosProveedoresScreen(),
+                  ),
+                ),
+                child: const Text('PAGOS A PROVEEDORES'),
               ),
               const SizedBox(height: 16),
               Expanded(child: _contenido(viewModel)),
