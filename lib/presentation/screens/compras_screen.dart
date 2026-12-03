@@ -17,25 +17,12 @@ class ComprasScreen extends StatefulWidget {
 }
 
 class _ComprasScreenState extends State<ComprasScreen> {
-  late Future<List<Compra>> _compras;
   int? _recibiendo;
 
-  @override
-  void initState() {
-    super.initState();
-    _compras = context.read<CompraProveedorViewModel>().compras();
-  }
-
-  void _recargar() {
-    setState(
-        () => _compras = context.read<CompraProveedorViewModel>().compras());
-  }
-
-  Future<void> _agregar() async {
-    final guardado = await Navigator.of(context).push<bool>(
+  void _agregar() {
+    Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const _CompraFormScreen()),
     );
-    if (mounted && guardado == true) _recargar();
   }
 
   Future<void> _recibir(Compra compra) async {
@@ -43,7 +30,6 @@ class _ComprasScreenState extends State<ComprasScreen> {
     setState(() => _recibiendo = compra.id);
     try {
       await context.read<CompraProveedorViewModel>().recibirCompra(compra.id);
-      if (mounted) _recargar();
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -59,6 +45,7 @@ class _ComprasScreenState extends State<ComprasScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.watch<CompraProveedorViewModel>();
     return Scaffold(
       appBar: AppBar(title: const Text('Compras')),
       body: SafeArea(
@@ -72,9 +59,9 @@ class _ComprasScreenState extends State<ComprasScreen> {
               const SizedBox(height: 14),
               Expanded(
                 child: ListaOperaciones(
-                  datos: _compras,
+                  datos: vm.historialCompras,
                   vacio: 'Todavía no hay compras.',
-                  recargar: _recargar,
+                  recargar: vm.recargarCompras,
                   elemento: (compra) {
                     final recepcion = compra.fechaRecepcion;
                     final entrega = compra.fechaEntrega;
@@ -143,7 +130,7 @@ class _CompraFormScreenState extends State<_CompraFormScreen> {
         return context.read<CompraProveedorViewModel>().registrarCompra(
               proveedorId: _proveedor!,
               fecha: _fecha,
-              fechaEntrega: _recibida ? null : _entrega,
+              fechaEntrega: _entrega,
               recibida: _recibida,
               lineas: List.of(_lineas),
             );
@@ -181,12 +168,16 @@ class _CompraFormScreenState extends State<_CompraFormScreen> {
           value: _recibida,
           onChanged: (valor) => setState(() => _recibida = valor),
         ),
-        if (!_recibida)
-          FechaBoton(
-            etiqueta: 'Fecha de entrega',
-            fecha: _entrega,
-            primera: _fecha,
-            onChanged: (valor) => setState(() => _entrega = valor),
+        FechaBoton(
+          etiqueta: 'Entrega prevista',
+          fecha: _entrega,
+          primera: _fecha,
+          onChanged: (valor) => setState(() => _entrega = valor),
+        ),
+        if (_entrega != null)
+          TextButton(
+            onPressed: () => setState(() => _entrega = null),
+            child: const Text('QUITAR FECHA DE ENTREGA'),
           ),
         PartidasOperacion(
           lineas: _lineas,

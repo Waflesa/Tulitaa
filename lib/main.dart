@@ -8,8 +8,10 @@ import 'data/database/database_helper.dart';
 import 'data/repositories/operaciones_repository_impl.dart';
 import 'data/repositories/producto_repository_impl.dart';
 import 'data/repositories/proveedor_repository_impl.dart';
+import 'data/repositories/ventas_reportes_repository_impl.dart';
 import 'domain/services/pricing_service.dart';
 import 'domain/repositories/operaciones_repository.dart';
+import 'domain/repositories/ventas_reportes_repository.dart';
 import 'presentation/screens/inicio_screen.dart';
 import 'presentation/viewmodels/compra_proveedor_viewmodel.dart';
 import 'presentation/viewmodels/inventario_viewmodel.dart';
@@ -28,11 +30,15 @@ void main() {
         Provider<OperacionesRepository>(
           create: (_) => OperacionesRepositoryImpl(DatabaseHelper.instance),
         ),
+        Provider<VentasReportesRepository>(
+          create: (_) =>
+              VentasReportesRepositoryImpl(DatabaseHelper.instance, pricing),
+        ),
         ChangeNotifierProvider(
           create: (_) =>
               InventarioViewModel(repositorio, pricing)..cargarProductos(),
         ),
-        Provider(
+        ChangeNotifierProvider(
           create: (context) => CompraProveedorViewModel(
             context.read<OperacionesRepository>(),
             context.read<InventarioViewModel>(),

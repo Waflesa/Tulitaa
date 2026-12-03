@@ -7,35 +7,20 @@ import '../../domain/entities/operacion.dart';
 import '../viewmodels/compra_proveedor_viewmodel.dart';
 import 'compras_screen.dart';
 import 'inventario_screen.dart';
+import 'nueva_venta_screen.dart';
 import 'proveedores_pagos_screen.dart';
+import 'reportes_screen.dart';
 
-class InicioScreen extends StatefulWidget {
+class InicioScreen extends StatelessWidget {
   const InicioScreen({super.key});
 
-  @override
-  State<InicioScreen> createState() => _InicioScreenState();
-}
-
-class _InicioScreenState extends State<InicioScreen> {
-  late Future<List<Compra>> _compras;
-
-  @override
-  void initState() {
-    super.initState();
-    _compras = context.read<CompraProveedorViewModel>().compras();
-  }
-
-  Future<void> _abrir(Widget pantalla) async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => pantalla));
-    if (mounted) {
-      setState(
-          () => _compras = context.read<CompraProveedorViewModel>().compras());
-    }
+  void _abrir(BuildContext context, Widget pantalla) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => pantalla));
   }
 
   @override
   Widget build(BuildContext context) {
+    final compras = context.watch<CompraProveedorViewModel>().historialCompras;
     final ahora = DateTime.now();
     final pasadoManana = DateTime(ahora.year, ahora.month, ahora.day + 2);
     return Scaffold(
@@ -45,24 +30,36 @@ class _InicioScreenState extends State<InicioScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             FilledButton.tonalIcon(
-              onPressed: () => _abrir(const InventarioScreen()),
+              onPressed: () => _abrir(context, const InventarioScreen()),
               icon: const Icon(Icons.inventory_2_outlined),
               label: const Text('INVENTARIO'),
             ),
             const SizedBox(height: 12),
             FilledButton.tonalIcon(
-              onPressed: () => _abrir(const ProveedoresPagosScreen()),
+              onPressed: () => _abrir(context, const ProveedoresPagosScreen()),
               icon: const Icon(Icons.local_shipping_outlined),
               label: const Text('PROVEEDORES Y PAGOS'),
             ),
             const SizedBox(height: 12),
             FilledButton.tonalIcon(
-              onPressed: () => _abrir(const ComprasScreen()),
+              onPressed: () => _abrir(context, const ComprasScreen()),
               icon: const Icon(Icons.shopping_cart_outlined),
               label: const Text('COMPRAS'),
             ),
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: () => _abrir(context, const NuevaVentaScreen()),
+              icon: const Icon(Icons.point_of_sale_outlined),
+              label: const Text('NUEVA VENTA'),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: () => _abrir(context, const ReportesScreen()),
+              icon: const Icon(Icons.bar_chart),
+              label: const Text('REPORTES'),
+            ),
             FutureBuilder(
-              future: _compras,
+              future: compras,
               builder: (context, snapshot) {
                 final entregas =
                     (snapshot.data ?? const <Compra>[]).where((compra) {

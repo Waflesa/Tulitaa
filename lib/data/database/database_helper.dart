@@ -7,15 +7,16 @@ import '../../domain/entities/proveedor.dart';
 /// Configuración de SQLite (singleton). Todo se guarda en el teléfono,
 /// por lo que la app funciona 100 % sin conexión a Internet.
 class DatabaseHelper {
-  DatabaseHelper._();
-  static final DatabaseHelper instance = DatabaseHelper._();
+  DatabaseHelper({String nombre = AppConstants.dbName}) : _nombre = nombre;
+  static final DatabaseHelper instance = DatabaseHelper();
 
+  final String _nombre;
   Database? _db;
 
   Future<Database> get database async => _db ??= await _abrir();
 
   Future<Database> _abrir() async {
-    final ruta = join(await getDatabasesPath(), AppConstants.dbName);
+    final ruta = join(await getDatabasesPath(), _nombre);
     return openDatabase(
       ruta,
       version: AppConstants.dbVersion,
@@ -38,6 +39,7 @@ class DatabaseHelper {
     ''');
     await _crearTablaProveedores(db);
     await _crearTablasCompras(db);
+    await _crearTablasVentas(db);
   }
 
   Future<void> _migrar(Database db, int anterior, int nueva) async {
@@ -47,6 +49,55 @@ class DatabaseHelper {
     if (anterior < 3) {
       await _crearTablasCompras(db);
     }
+    if (anterior < 4) {
+      await _crearTablasVentas(db);
+    }
+  }
+
+  Future<void> _crearTablasVentas(Database db) async {
+    await db.execute('''
+      CREATE TABLE ventas (
+        id INTEGER PRIMARY KEY,
+        fecha TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE detalle_venta (
+        venta_id INTEGER NOT NULL REFERENCES ventas(id),
+        producto_id INTEGER NOT NULL REFERENCES productos(id),
+        cantidad INTEGER NOT NULL CHECK (cantidad BETWEEN 1 AND 1000000),
+        precio_centavos INTEGER NOT NULL CHECK (precio_centavos >= 0),
+        costo_centavos INTEGER NOT NULL CHECK (costo_centavos >= 0),
+        PRIMARY KEY (venta_id, producto_id)
+      )
+    ''');
+    await db.execute('CREATE INDEX ventas_fecha ON ventas(fecha)');
+    await db.execute(
+        'CREATE INDEX detalle_compra_producto ON detalle_compra(producto_id)');
+    await db.execute(
+        'CREATE INDEX detalle_venta_producto ON detalle_venta(producto_id)');
+
+    // SQLite exige reconstruir la tabla para ampliar la restricción de origen.
+    await db
+        .execute('ALTER TABLE movimientos_inventario RENAME TO movimientos_v3');
+    await db.execute('''
+      CREATE TABLE movimientos_inventario (
+        id INTEGER PRIMARY KEY,
+        producto_id INTEGER NOT NULL REFERENCES productos(id),
+        compra_id INTEGER REFERENCES compras(id),
+        venta_id INTEGER REFERENCES ventas(id),
+        fecha TEXT NOT NULL,
+        cantidad INTEGER NOT NULL CHECK (cantidad > 0),
+        CHECK ((compra_id IS NOT NULL) <> (venta_id IS NOT NULL)),
+        UNIQUE (compra_id, producto_id),
+        UNIQUE (venta_id, producto_id)
+      )
+    ''');
+    await db.execute('''
+      INSERT INTO movimientos_inventario (id, producto_id, compra_id, fecha, cantidad)
+      SELECT id, producto_id, compra_id, fecha, cantidad FROM movimientos_v3
+    ''');
+    await db.execute('DROP TABLE movimientos_v3');
   }
 
   Future<void> _crearTablasCompras(Database db) async {

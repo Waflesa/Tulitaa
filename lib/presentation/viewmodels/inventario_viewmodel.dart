@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../domain/entities/operacion.dart';
 import '../../domain/entities/producto.dart';
 import '../../domain/repositories/producto_repository.dart';
 import '../../domain/services/pricing_service.dart';
@@ -88,8 +89,10 @@ class InventarioViewModel extends ChangeNotifier {
       await _repositorio.eliminar(producto.id!);
       await cargarProductos();
       return true;
-    } catch (_) {
-      _error = 'No se pudo eliminar el producto. Intente de nuevo.';
+    } catch (error) {
+      _error = error is OperacionInvalida
+          ? error.mensaje
+          : 'No se pudo eliminar el producto. Intente de nuevo.';
       notifyListeners();
       return false;
     }

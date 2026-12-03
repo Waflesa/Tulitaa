@@ -8,35 +8,18 @@ import '../viewmodels/proveedor_viewmodel.dart';
 import '../widgets/formulario_operacion.dart';
 import '../widgets/lista_operaciones.dart';
 
-class PagosProveedoresScreen extends StatefulWidget {
+class PagosProveedoresScreen extends StatelessWidget {
   const PagosProveedoresScreen({super.key});
 
-  @override
-  State<PagosProveedoresScreen> createState() => _PagosProveedoresScreenState();
-}
-
-class _PagosProveedoresScreenState extends State<PagosProveedoresScreen> {
-  late Future<List<PagoProveedor>> _pagos;
-
-  @override
-  void initState() {
-    super.initState();
-    _pagos = context.read<CompraProveedorViewModel>().pagos();
-  }
-
-  void _recargar() {
-    setState(() => _pagos = context.read<CompraProveedorViewModel>().pagos());
-  }
-
-  Future<void> _agregar() async {
-    final guardado = await Navigator.of(context).push<bool>(
+  void _agregar(BuildContext context) {
+    Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const _PagoFormScreen()),
     );
-    if (mounted && guardado == true) _recargar();
   }
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.watch<CompraProveedorViewModel>();
     return Scaffold(
       appBar: AppBar(title: const Text('Pagos a proveedores')),
       body: SafeArea(
@@ -46,13 +29,14 @@ class _PagosProveedoresScreenState extends State<PagosProveedoresScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               FilledButton(
-                  onPressed: _agregar, child: const Text('REGISTRAR PAGO')),
+                  onPressed: () => _agregar(context),
+                  child: const Text('REGISTRAR PAGO')),
               const SizedBox(height: 14),
               Expanded(
                 child: ListaOperaciones(
-                  datos: _pagos,
+                  datos: vm.historialPagos,
                   vacio: 'Todavía no hay pagos.',
-                  recargar: _recargar,
+                  recargar: vm.recargarPagos,
                   elemento: (pago) => Card(
                     child: ListTile(
                       title: Text(

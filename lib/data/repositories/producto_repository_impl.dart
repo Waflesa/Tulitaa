@@ -1,4 +1,5 @@
 import '../../core/constants/app_constants.dart';
+import '../../domain/entities/operacion.dart';
 import '../../domain/entities/producto.dart';
 import '../../domain/repositories/producto_repository.dart';
 import '../database/database_helper.dart';
@@ -44,10 +45,23 @@ class ProductoRepositoryImpl implements ProductoRepository {
   @override
   Future<int> eliminar(int id) async {
     final db = await _dbHelper.database;
-    return db.delete(
-      AppConstants.tablaProductos,
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return db.transaction((txn) async {
+      final historial = await txn.rawQuery('''
+        SELECT 1 FROM detalle_compra WHERE producto_id = ?
+        UNION ALL
+        SELECT 1 FROM detalle_venta WHERE producto_id = ?
+        LIMIT 1
+      ''', [id, id]);
+      if (historial.isNotEmpty) {
+        throw const OperacionInvalida(
+          'Este producto ya tiene compras o ventas registradas.',
+        );
+      }
+      return txn.delete(
+        AppConstants.tablaProductos,
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
   }
 }

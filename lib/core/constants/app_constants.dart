@@ -6,7 +6,7 @@ class AppConstants {
 
   // --- Base de datos ---
   static const String dbName = 'pulperia_tulita.db';
-  static const int dbVersion = 3;
+  static const int dbVersion = 4;
   static const String tablaProductos = 'productos';
   static const String tablaProveedores = 'proveedores';
 

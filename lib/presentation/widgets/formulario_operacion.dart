@@ -33,7 +33,7 @@ class _FormularioOperacionState extends State<FormularioOperacion> {
     });
     try {
       await widget.guardar();
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) return;
       setState(() {
