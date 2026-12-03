@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import '../../domain/entities/resumen_operativo.dart';
-import '../../domain/repositories/ventas_reportes_repository.dart';
+import '../../domain/entities/resumen_periodo.dart';
+import '../../domain/repositories/reporte_repository.dart';
 
 enum PeriodoReporte { diario, semanal }
 
@@ -10,14 +10,14 @@ class ReporteViewModel extends ChangeNotifier {
     _consultar();
   }
 
-  final VentasReportesRepository _repositorio;
+  final ReporteRepository _repositorio;
   DateTime _fecha = DateTime.now();
   PeriodoReporte _periodo = PeriodoReporte.diario;
-  late Future<ResumenOperativo> _resumen;
+  late Future<ResumenPeriodo> _resumen;
 
   DateTime get fecha => _fecha;
   PeriodoReporte get periodo => _periodo;
-  Future<ResumenOperativo> get resumen => _resumen;
+  Future<ResumenPeriodo> get resumen => _resumen;
 
   DateTime get desde {
     final ajuste = _periodo == PeriodoReporte.semanal

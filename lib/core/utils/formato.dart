@@ -11,6 +11,11 @@ class Formato {
 
   static String centavos(int valor) => moneda(valor / 100);
 
+  static String porcentaje(double valor) =>
+      '${(valor * 100).toStringAsFixed(0)}%';
+
+  static double redondear(double valor) => (valor * 100).roundToDouble() / 100;
+
   static String fecha(DateTime valor) => DateFormat('dd/MM/yyyy').format(valor);
 
   static String fechaSql(DateTime valor) =>

@@ -97,8 +97,9 @@ class _DialogoPartidaState extends State<_DialogoPartida> {
   Widget build(BuildContext context) {
     final producto = _producto;
     final pricing = context.read<InventarioViewModel>().pricing;
-    final precio =
-        producto == null ? null : pricing.precioVenta(producto.costo);
+    final precio = producto == null
+        ? null
+        : pricing.precioVenta(producto.costo, producto.margen);
     return AlertDialog(
       title: const Text('Agregar producto'),
       scrollable: true,

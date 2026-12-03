@@ -41,7 +41,7 @@ class PagosProveedoresScreen extends StatelessWidget {
                   elemento: (pago) => Card(
                     child: ListTile(
                       title: Text(
-                          '${pago.proveedor} · ${Formato.centavos(pago.monto)}'),
+                          '${pago.proveedorNombre} · ${Formato.moneda(pago.monto)}'),
                       subtitle: Text(
                         '${Formato.fecha(pago.fecha)} · ${pago.metodo.name}\n'
                         '${pago.compraId == null ? 'Pago a cuenta' : 'Compra #${pago.compraId}'}',
@@ -143,7 +143,7 @@ class _PagoFormScreenState extends State<_PagoFormScreen> {
                     DropdownMenuItem(
                       value: compra.id,
                       child: Text(
-                          'Compra #${compra.id} · ${Formato.centavos(compra.total)}',
+                          'Compra #${compra.id} · ${Formato.moneda(compra.total)}',
                           overflow: TextOverflow.ellipsis),
                     ),
                 ],

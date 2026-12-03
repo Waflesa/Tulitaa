@@ -8,12 +8,15 @@ import 'data/database/database_helper.dart';
 import 'data/repositories/operaciones_repository_impl.dart';
 import 'data/repositories/producto_repository_impl.dart';
 import 'data/repositories/proveedor_repository_impl.dart';
+import 'data/repositories/respaldo_repository_impl.dart';
 import 'data/repositories/ventas_reportes_repository_impl.dart';
 import 'domain/services/pricing_service.dart';
-import 'domain/repositories/operaciones_repository.dart';
-import 'domain/repositories/ventas_reportes_repository.dart';
+import 'domain/repositories/compra_proveedor_repository.dart';
+import 'domain/repositories/reporte_repository.dart';
+import 'domain/repositories/venta_repository.dart';
 import 'presentation/screens/inicio_screen.dart';
 import 'presentation/viewmodels/compra_proveedor_viewmodel.dart';
+import 'presentation/viewmodels/inicio_viewmodel.dart';
 import 'presentation/viewmodels/inventario_viewmodel.dart';
 import 'presentation/viewmodels/proveedor_viewmodel.dart';
 
@@ -22,17 +25,20 @@ void main() {
 
   // Inyección de dependencias manual (suficiente para un MVP).
   final repositorio = ProductoRepositoryImpl(DatabaseHelper.instance);
-  const pricing = PricingService(); // margen del 20 %
+  const pricing = PricingService();
+  final ventas = VentasReportesRepositoryImpl(DatabaseHelper.instance, pricing);
 
   runApp(
     MultiProvider(
       providers: [
-        Provider<OperacionesRepository>(
+        Provider<CompraProveedorRepository>(
           create: (_) => OperacionesRepositoryImpl(DatabaseHelper.instance),
         ),
-        Provider<VentasReportesRepository>(
-          create: (_) =>
-              VentasReportesRepositoryImpl(DatabaseHelper.instance, pricing),
+        Provider<VentaRepository>.value(value: ventas),
+        Provider<ReporteRepository>.value(value: ventas),
+        ChangeNotifierProvider(
+          create: (_) => InicioViewModel(
+              repositorio, RespaldoRepositoryImpl(DatabaseHelper.instance)),
         ),
         ChangeNotifierProvider(
           create: (_) =>
@@ -40,7 +46,7 @@ void main() {
         ),
         ChangeNotifierProvider(
           create: (context) => CompraProveedorViewModel(
-            context.read<OperacionesRepository>(),
+            context.read<CompraProveedorRepository>(),
             context.read<InventarioViewModel>(),
           ),
         ),

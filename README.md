@@ -19,17 +19,18 @@ Información (Unidad 1). Periodo de ejecución: septiembre – diciembre de 2026
 | Buscar | Filtro por nombre o categoría (ignora mayúsculas y tildes). |
 | Editar | Modifica nombre, costo, categoría y cantidad en stock. |
 | Eliminar | Con ventana de confirmación para evitar borrados accidentales. |
-| Alerta de stock bajo | Tarjeta resaltada cuando el stock es menor o igual a 5 unidades; "AGOTADO" cuando es 0. |
+| Alerta de stock bajo | Aviso cuando el stock llega al mínimo del producto, que por defecto es de 5 unidades. |
 | Proveedores y pagos | Catálogo, historial y registro de pagos a cuenta o asociados a una compra. |
 | Compras | Pedidos pendientes y recepciones con actualización del costo y del inventario. |
 | Ventas de contado | Registro de productos vendidos y descuento inmediato del inventario. |
 | Reportes | Resumen diario y semanal de compras, ventas, pagos, flujo neto y ganancia estimada. |
+| Copia de seguridad | Guarda una copia local de SQLite desde la pantalla de inicio. |
 
 **Reglas de negocio**
 
-- Precio de venta sugerido = costo × 1.20 (margen del 20 %), calculado por `PricingService`.
+- `PricingService` calcula el precio sugerido con el recargo del producto. El recargo por defecto es del 20 %.
 - Costo mayor que cero y stock mayor o igual a cero (validado en el formulario y en la tabla SQLite con `CHECK`).
-- Umbral de alerta: constante `AppConstants.stockBajo` (valor actual: 5).
+- `AppConstants.stockBajo` fija en 5 unidades el mínimo inicial de cada producto.
 
 **Diseño pensado para una usuaria de la tercera edad:** letra grande, botones
 de más de 48 dp, un flujo de pantallas corto y confirmación antes de eliminar.
@@ -137,6 +138,8 @@ La prueba automatizada usa una base SQLite independiente dentro del emulador:
 flutter test integration_test/flujo_operativo_test.dart -d emulator-5554 --no-test-assets
 ```
 
+Las pruebas cubren la actualización a SQLite v5 desde el inventario original, la v2 de `modulo-base-inicio` y la v4 local. Los archivos de prueba se crean aparte de la base de la aplicación.
+
 ## Arquitectura
 
 MVVM con capas separadas, usando `provider` para el estado.
@@ -174,8 +177,7 @@ Esta es una versión de prototipo (MVP), todavía no una solución de producció
 - No se registra quién hizo cada operación (trazabilidad pendiente).
 - Las ventas se registran de contado, con cantidades enteras y sin anulación.
 - No hay comandos de voz.
-- La alerta de stock usa un umbral único para todos los productos y no
-  considera la velocidad de venta.
+- La alerta de stock se basa en el mínimo almacenado para cada producto.
 - No hay respaldo de datos en la nube: si se desinstala la app, se pierde el
   inventario.
 - La prueba de integración en Android cubre la migración del inventario y la

@@ -30,7 +30,7 @@ class _ComprasScreenState extends State<ComprasScreen> {
     if (_recibiendo != null) return;
     setState(() => _recibiendo = compra.id);
     try {
-      await context.read<CompraProveedorViewModel>().recibirCompra(compra.id);
+      await context.read<CompraProveedorViewModel>().recibirCompra(compra.id!);
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -72,13 +72,13 @@ class _ComprasScreenState extends State<ComprasScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text('#${compra.id} · ${compra.proveedor}',
+                            Text('#${compra.id} · ${compra.proveedorNombre}',
                                 style: Theme.of(context).textTheme.titleMedium),
                             Text(
-                                '${Formato.fecha(compra.fecha)} · ${Formato.centavos(compra.total)}'),
-                            for (final linea in compra.lineas)
+                                '${Formato.fecha(compra.fecha)} · ${Formato.moneda(compra.total)}'),
+                            for (final linea in compra.detalles)
                               Text(
-                                  '${linea.cantidad} × ${linea.nombre} · ${Formato.centavos(linea.unitario)} c/u'),
+                                  '${linea.cantidad} × ${linea.productoNombre} · ${Formato.moneda(linea.costoUnitario)} c/u'),
                             if (recepcion != null)
                               Text('Recibida el ${Formato.fecha(recepcion)}')
                             else ...[

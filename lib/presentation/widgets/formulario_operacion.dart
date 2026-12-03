@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/utils/formato.dart';
 import '../../domain/entities/operacion.dart';
+import '../../domain/errors/inventario_exceptions.dart';
 import 'texto_ayuda.dart';
 
 class FormularioOperacion extends StatefulWidget {
@@ -39,9 +40,11 @@ class _FormularioOperacionState extends State<FormularioOperacion> {
       if (!mounted) return;
       setState(() {
         _guardando = false;
-        _error = error is OperacionInvalida
-            ? error.mensaje
-            : 'No se pudo guardar. Revise los datos y vuelva a intentar.';
+        _error = switch (error) {
+          OperacionInvalida() => error.mensaje,
+          StockInsuficienteException() => error.toString(),
+          _ => 'No se pudo guardar. Revise los datos y vuelva a intentar.',
+        };
       });
     }
   }

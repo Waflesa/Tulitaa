@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/entities/operacion.dart';
-import '../../domain/repositories/ventas_reportes_repository.dart';
+import '../../domain/entities/venta.dart';
+import '../../domain/repositories/venta_repository.dart';
 import '../viewmodels/inventario_viewmodel.dart';
 import '../widgets/formulario_operacion.dart';
 import '../widgets/partidas_operacion.dart';
@@ -22,9 +23,17 @@ class _NuevaVentaScreenState extends State<NuevaVentaScreen> {
     return FormularioOperacion(
       titulo: 'Venta de contado',
       guardar: () async {
-        final repositorio = context.read<VentasReportesRepository>();
+        final repositorio = context.read<VentaRepository>();
         final inventario = context.read<InventarioViewModel>();
-        await repositorio.registrarVenta(List.of(_lineas), DateTime.now());
+        await repositorio.registrarVenta([
+          for (final linea in _lineas)
+            DetalleVenta(
+                productoId: linea.productoId,
+                productoNombre: linea.nombre,
+                cantidad: linea.cantidad,
+                precioUnitario: linea.unitario / 100,
+                costoUnitario: 0), // El repositorio captura el costo vigente.
+        ]);
         await inventario.cargarProductos();
       },
       campos: [

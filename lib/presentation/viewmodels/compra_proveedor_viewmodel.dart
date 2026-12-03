@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/operacion.dart';
-import '../../domain/repositories/operaciones_repository.dart';
+import '../../domain/repositories/compra_proveedor_repository.dart';
 import 'inventario_viewmodel.dart';
 
 class CompraProveedorViewModel extends ChangeNotifier {
   CompraProveedorViewModel(this._repositorio, this._inventario);
 
-  final OperacionesRepository _repositorio;
+  final CompraProveedorRepository _repositorio;
   final InventarioViewModel _inventario;
   late Future<List<Compra>> _historialCompras = _repositorio.obtenerCompras();
   late Future<List<PagoProveedor>> _historialPagos =
@@ -37,11 +37,21 @@ class CompraProveedorViewModel extends ChangeNotifier {
     required List<LineaOperacion> lineas,
   }) async {
     await _repositorio.registrarCompra(
-      proveedorId: proveedorId,
-      fecha: fecha,
-      fechaEntrega: fechaEntrega,
+      Compra(
+        proveedorId: proveedorId,
+        fecha: fecha,
+        fechaEntrega: fechaEntrega,
+        total: lineas.fold(0, (total, linea) => total + linea.subtotal) / 100,
+        detalles: [
+          for (final linea in lineas)
+            DetalleCompra(
+                productoId: linea.productoId,
+                productoNombre: linea.nombre,
+                cantidad: linea.cantidad,
+                costoUnitario: linea.unitario / 100)
+        ],
+      ),
       recibida: recibida,
-      lineas: lineas,
     );
     recargarCompras();
     if (recibida) await _inventario.cargarProductos();
@@ -60,13 +70,13 @@ class CompraProveedorViewModel extends ChangeNotifier {
     required int monto,
     required MetodoPago metodo,
   }) async {
-    await _repositorio.registrarPago(
+    await _repositorio.registrarPago(PagoProveedor(
       proveedorId: proveedorId,
       compraId: compraId,
       fecha: fecha,
-      monto: monto,
+      monto: monto / 100,
       metodo: metodo,
-    );
+    ));
     recargarPagos();
   }
 }

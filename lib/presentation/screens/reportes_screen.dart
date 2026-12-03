@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formato.dart';
-import '../../domain/entities/resumen_operativo.dart';
-import '../../domain/repositories/ventas_reportes_repository.dart';
+import '../../domain/entities/resumen_periodo.dart';
+import '../../domain/repositories/reporte_repository.dart';
 import '../viewmodels/reporte_viewmodel.dart';
 import '../widgets/formulario_operacion.dart';
 
@@ -13,8 +13,7 @@ class ReportesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (context) =>
-          ReporteViewModel(context.read<VentasReportesRepository>()),
+      create: (context) => ReporteViewModel(context.read<ReporteRepository>()),
       child: const _Informe(),
     );
   }
@@ -79,7 +78,7 @@ class _Informe extends StatelessWidget {
 class _Totales extends StatelessWidget {
   const _Totales({required this.resumen});
 
-  final ResumenOperativo resumen;
+  final ResumenPeriodo resumen;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +90,7 @@ class _Totales extends StatelessWidget {
         Text('Flujo de caja', style: tema.titleLarge),
         _importe('Ingresos por ventas', resumen.ingresos),
         _importe('Pagos a proveedores', resumen.pagos),
-        _importe('Flujo neto', resumen.flujoNeto),
+        _importe('Flujo neto', resumen.flujoCaja),
         const SizedBox(height: 16),
         Text('Operación y ganancia', style: tema.titleLarge),
         _importe('Compras recibidas', resumen.compras),
@@ -101,11 +100,11 @@ class _Totales extends StatelessWidget {
     );
   }
 
-  Widget _importe(String titulo, int centavos) {
+  Widget _importe(String titulo, double importe) {
     return Card(
       child: ListTile(
         title: Text(titulo),
-        subtitle: Text(Formato.centavos(centavos)),
+        subtitle: Text(Formato.moneda(importe)),
       ),
     );
   }
