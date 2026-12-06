@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../data/database/database_helper.dart';
+import '../../data/repositories/producto_repository_impl.dart';
+import '../../data/repositories/venta_repository_impl.dart';
 import '../../domain/entities/producto.dart';
 import '../viewmodels/inventario_viewmodel.dart';
+import '../viewmodels/venta_viewmodel.dart';
 import '../widgets/producto_card.dart';
+import 'nueva_venta_screen.dart';
 import 'producto_form_screen.dart';
 
 /// Pantalla principal: lista de inventario con precios de venta calculados.
@@ -34,7 +39,7 @@ class _InventarioScreenState extends State<InventarioScreen> {
     super.dispose();
   }
 
-  /// Minúsculas y sin tildes, para que "aceite" encuentre "Aceíte".
+  /// Minúsculas y sin tildes, para que "aceite" encuentre "Aceite".
   String _normalizar(String texto) {
     const con = 'áéíóúüñ';
     const sin = 'aeiouun';
@@ -66,6 +71,26 @@ class _InventarioScreenState extends State<InventarioScreen> {
           duration: Duration(seconds: 3),
         ),
       );
+    }
+  }
+
+  Future<void> _abrirNuevaVenta() async {
+    final vmInventario = context.read<InventarioViewModel>();
+    final ventaGuardada = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider(
+          create: (_) => VentaViewModel(
+            ProductoRepositoryImpl(DatabaseHelper.instance),
+            VentaRepositoryImpl(DatabaseHelper.instance),
+            vmInventario.pricing,
+          ),
+          child: const NuevaVentaScreen(),
+        ),
+      ),
+    );
+
+    if (ventaGuardada == true && mounted) {
+      await context.read<InventarioViewModel>().cargarProductos();
     }
   }
 
@@ -130,7 +155,18 @@ class _InventarioScreenState extends State<InventarioScreen> {
     final vm = context.watch<InventarioViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppConstants.appName)),
+      appBar: AppBar(
+        title: const Text(AppConstants.appName),
+        actions: [
+          IconButton(
+            tooltip: 'Nueva venta',
+            iconSize: 34,
+            constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
+            onPressed: _abrirNuevaVenta,
+            icon: const Icon(Icons.point_of_sale),
+          ),
+        ],
+      ),
       body: SafeArea(child: _cuerpo(vm)),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
