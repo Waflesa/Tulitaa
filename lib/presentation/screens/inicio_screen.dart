@@ -175,6 +175,14 @@ class _InicioScreenState extends State<InicioScreen> {
         titulo: vm.error!,
       );
     }
+    if (!vm.hayProductos) {
+      return _Aviso(
+        color: Colors.grey.shade700,
+        icono: Icons.inventory_2_outlined,
+        titulo: 'Todavía no hay productos en el inventario',
+        onTap: () => _abrir(const InventarioScreen()),
+      );
+    }
     if (vm.alertas.isEmpty) {
       return _Aviso(
         color: Colors.green.shade800,

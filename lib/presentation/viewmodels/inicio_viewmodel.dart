@@ -13,13 +13,15 @@ class InicioViewModel extends ChangeNotifier {
   InicioViewModel(this._repositorio, this._respaldo);
 
   List<Producto> _alertas = [];
-  bool _cargando = false;
+  bool _hayProductos = false;
+  bool _cargando = true;
   bool _respaldando = false;
   String? _error;
 
   /// Productos agotados o en su punto de reorden; los agotados primero.
   List<Producto> get alertas => List.unmodifiable(_alertas);
   int get agotados => _alertas.where((p) => p.agotado).length;
+  bool get hayProductos => _hayProductos;
   bool get cargando => _cargando;
   bool get respaldando => _respaldando;
   String? get error => _error;
@@ -29,7 +31,14 @@ class InicioViewModel extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      _alertas = await _repositorio.obtenerConStockBajo();
+      final productos = await _repositorio.obtenerTodos();
+      _hayProductos = productos.isNotEmpty;
+      _alertas = productos.where((producto) => producto.stockBajo).toList()
+        ..sort((a, b) {
+          final porStock = a.stock.compareTo(b.stock);
+          if (porStock != 0) return porStock;
+          return a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase());
+        });
     } catch (_) {
       _error = 'No se pudieron revisar las existencias.';
     } finally {
