@@ -208,7 +208,7 @@ class DatabaseHelper {
     await lote.commit(noResult: true);
   }
 
-  /// Esquema del modelo entidad-relación (tabla 22 del informe, sin Evento).
+  /// Esquema de las tablas operativas de la aplicación.
   /// Las fechas se guardan como texto ISO-8601 en hora local.
   Future<void> _crearTablas(Database db) async {
     await db.execute('''

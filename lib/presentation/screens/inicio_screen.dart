@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
-import '../../core/utils/formato.dart';
-import '../../domain/entities/compra.dart';
 import '../../domain/entities/producto.dart';
 import '../viewmodels/inicio_viewmodel.dart';
-import '../viewmodels/compra_proveedor_viewmodel.dart';
 import '../widgets/texto_ayuda.dart';
 import 'compras_screen.dart';
 import 'inventario_screen.dart';
@@ -76,9 +73,6 @@ class _InicioScreenState extends State<InicioScreen> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<InicioViewModel>();
-    final compras = context.watch<CompraProveedorViewModel>().historialCompras;
-    final hoy = DateTime.now();
-    final limite = DateTime(hoy.year, hoy.month, hoy.day + 2);
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppConstants.appName)),
@@ -89,32 +83,6 @@ class _InicioScreenState extends State<InicioScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               _avisos(vm),
-              FutureBuilder(
-                future: compras,
-                builder: (context, snapshot) {
-                  final pendientes = (snapshot.data ?? const <Compra>[])
-                      .where(
-                        (c) =>
-                            c.fechaRecepcion == null &&
-                            (c.fechaEntrega?.isBefore(limite) ?? false),
-                      )
-                      .toList();
-                  if (pendientes.isEmpty) return const SizedBox.shrink();
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: _Aviso(
-                      color: Colors.orange.shade900,
-                      icono: Icons.local_shipping_outlined,
-                      titulo: 'Entregas pendientes',
-                      lineas: [
-                        for (final c in pendientes)
-                          '${c.proveedorNombre} · ${Formato.fecha(c.fechaEntrega!)}',
-                      ],
-                      onTap: () => _abrir(const ComprasScreen()),
-                    ),
-                  );
-                },
-              ),
               const SizedBox(height: 8),
               _BotonModulo(
                 icono: Icons.inventory_2,

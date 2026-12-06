@@ -21,10 +21,13 @@ Información (Unidad 1). Periodo de ejecución: septiembre – diciembre de 2026
 | Eliminar | Con ventana de confirmación para evitar borrados accidentales. |
 | Alerta de stock bajo | Aviso cuando el stock llega al mínimo del producto, que por defecto es de 5 unidades. |
 | Proveedores y pagos | Catálogo, historial y registro de pagos a cuenta o asociados a una compra. |
-| Compras | Pedidos pendientes y recepciones con actualización del costo y del inventario. |
+| Compras | Pedidos pendientes con fecha de entrega opcional y recepciones con actualización del costo y del inventario. |
 | Ventas de contado | Registro de productos vendidos y descuento inmediato del inventario. |
 | Reportes | Resumen diario y semanal de compras, ventas, pagos, flujo neto y ganancia estimada. |
 | Copia de seguridad | Guarda una copia local de SQLite desde la pantalla de inicio. |
+
+El seguimiento de las entregas se consulta en Compras. Los recordatorios y
+la agenda quedan fuera del alcance de la app.
 
 **Reglas de negocio**
 
