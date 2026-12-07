@@ -168,9 +168,11 @@ Esta es una versión de prototipo (MVP), todavía no una solución de producció
 
 | Integrante | Usuario de GitHub | Aporte principal |
 |---|---|---|
-| Fernando Marcelo Arauz Blanco| MorongaExplosiva | Fronted  |
-| Winston Vidal Reyes Narvaez  | Waflesa          |Backend   |
-| Ramon Antonio Mendoza cano   |SopladoDeHollin   | Documento|
+| Fernando Marcelo Arauz Blanco      | MorongaExplosiva |   Fronted   |
+| Yessenia Jabriel González Morales  | Yeko04           |   Fronted   |
+| Ricardo Alexander Urbina Alvarado  | rurbinaa         |   Fronted   |
+| Winston Vidal Reyes Narvaez        | Waflesa          |   Backend   |
+| Ramon Antonio Mendoza cano         | SopladoDeHollin  |   Documento |
 
 
 
