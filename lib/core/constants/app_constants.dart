@@ -6,8 +6,10 @@ class AppConstants {
 
   // --- Base de datos ---
   static const String dbName = 'pulperia_tulita.db';
-  static const int dbVersion = 1;
+  static const int dbVersion = 2;
   static const String tablaProductos = 'productos';
+  static const String tablaVentas = 'ventas';
+  static const String tablaDetalleVentas = 'detalle_ventas';
 
   // --- Regla de negocio ---
   /// Ganancia fija sobre el costo (20 %). Precio venta = costo * (1 + margen).

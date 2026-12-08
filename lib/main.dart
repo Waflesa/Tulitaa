@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
@@ -11,6 +14,11 @@ import 'presentation/viewmodels/inventario_viewmodel.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Necesario para ejecutar la app en web (Edge/Chrome) con SQLite.
+  if (kIsWeb) {
+    databaseFactory = databaseFactoryFfiWeb;
+  }
 
   // Inyección de dependencias manual (suficiente para un MVP).
   final repositorio = ProductoRepositoryImpl(DatabaseHelper.instance);
