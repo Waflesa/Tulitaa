@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_constants.dart';
 import '../../core/utils/formato.dart';
 import '../viewmodels/inventario_viewmodel.dart';
+import '../widgets/texto_ayuda.dart';
 import '../../domain/entities/producto.dart';
 
 /// Formulario para registrar un producto nuevo o editar uno existente.
@@ -23,7 +23,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
   final _nombreCtrl = TextEditingController();
   final _costoCtrl = TextEditingController();
   final _stockCtrl = TextEditingController();
-  String? _categoria;
+  int? _categoriaId;
   bool _guardando = false;
 
   bool get _editando => widget.producto != null;
@@ -36,9 +36,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
       _nombreCtrl.text = p.nombre;
       _costoCtrl.text = p.costo.toString();
       _stockCtrl.text = p.stock.toString();
-      if (AppConstants.categorias.contains(p.categoria)) {
-        _categoria = p.categoria;
-      }
+      _categoriaId = p.categoriaId;
     }
   }
 
@@ -67,13 +65,13 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
             widget.producto!,
             nombre: _nombreCtrl.text,
             costo: costo,
-            categoria: _categoria!,
+            categoriaId: _categoriaId!,
             stock: stock,
           )
         : await vm.agregarProducto(
             nombre: _nombreCtrl.text,
             costo: costo,
-            categoria: _categoria!,
+            categoriaId: _categoriaId!,
             stock: stock,
           );
 
@@ -85,7 +83,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(vm.error ?? 'Ocurrió un error.',
+          content: TextoAyuda(vm.error ?? 'Ocurrió un error.',
               style: const TextStyle(fontSize: 20)),
         ),
       );
@@ -94,7 +92,9 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pricing = context.read<InventarioViewModel>().pricing;
+    final vm = context.watch<InventarioViewModel>();
+    final pricing = vm.pricing;
+    final margen = widget.producto?.margen ?? pricing.margen;
     final tema = Theme.of(context);
 
     return Scaffold(
@@ -115,8 +115,9 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Nombre del producto',
-                    hintText: 'Ej: Arroz 1 libra',
+                    hint: TextoAyuda.pista('Ej: Arroz 1 libra'),
                   ),
+                  errorBuilder: TextoAyuda.validacion,
                   validator: (v) => (v == null || v.trim().isEmpty)
                       ? 'Escriba el nombre del producto'
                       : null,
@@ -133,8 +134,9 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                   textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Costo de compra (C\$)',
-                    hintText: 'Ej: 18.50',
+                    hint: TextoAyuda.pista('Ej: 18.50'),
                   ),
+                  errorBuilder: TextoAyuda.validacion,
                   validator: (v) {
                     final costo = _leerCosto(v ?? '');
                     if (costo == null) return 'Escriba el costo con números';
@@ -143,16 +145,18 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                   },
                 ),
                 const SizedBox(height: 20),
-                DropdownButtonFormField<String>(
-                  initialValue: _categoria,
+                DropdownButtonFormField<int>(
+                  initialValue: _categoriaId,
                   isExpanded: true,
                   style:
                       tema.textTheme.bodyLarge?.copyWith(color: Colors.black87),
                   decoration: const InputDecoration(labelText: 'Categoría'),
-                  items: AppConstants.categorias
-                      .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                  items: vm.categorias
+                      .map((c) =>
+                          DropdownMenuItem(value: c.id, child: Text(c.nombre)))
                       .toList(),
-                  onChanged: (v) => setState(() => _categoria = v),
+                  onChanged: (v) => setState(() => _categoriaId = v),
+                  errorBuilder: TextoAyuda.validacion,
                   validator: (v) => v == null ? 'Escoja una categoría' : null,
                 ),
                 const SizedBox(height: 20),
@@ -164,8 +168,9 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                   textInputAction: TextInputAction.done,
                   decoration: const InputDecoration(
                     labelText: 'Cantidad en stock',
-                    hintText: 'Ej: 24',
+                    hint: TextoAyuda.pista('Ej: 24'),
                   ),
+                  errorBuilder: TextoAyuda.validacion,
                   validator: (v) {
                     final n = int.tryParse((v ?? '').trim());
                     if (n == null) return 'Escriba la cantidad con números';
@@ -175,13 +180,13 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Vista previa en vivo del precio de venta (regla del 20 %).
+                // Vista previa en vivo del precio de venta.
                 ValueListenableBuilder<TextEditingValue>(
                   valueListenable: _costoCtrl,
                   builder: (_, valor, __) {
                     final costo = _leerCosto(valor.text);
                     final texto = (costo != null && costo > 0)
-                        ? Formato.moneda(pricing.precioVenta(costo))
+                        ? Formato.moneda(pricing.precioVenta(costo, margen))
                         : '—';
                     return Container(
                       padding: const EdgeInsets.all(18),
@@ -192,7 +197,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                       child: Column(
                         children: [
                           Text(
-                            'Precio de venta (+${pricing.margenTexto})',
+                            'Precio de venta (+${Formato.porcentaje(margen)})',
                             style: tema.textTheme.bodyLarge,
                           ),
                           const SizedBox(height: 6),

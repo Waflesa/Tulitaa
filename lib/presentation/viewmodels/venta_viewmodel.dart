@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import '../../domain/entities/detalle_venta.dart';
+import '../../domain/entities/operacion.dart';
 import '../../domain/entities/producto.dart';
 import '../../domain/entities/venta.dart';
+import '../../domain/errors/inventario_exceptions.dart';
 import '../../domain/repositories/producto_repository.dart';
 import '../../domain/repositories/venta_repository.dart';
 import '../../domain/services/pricing_service.dart';
@@ -47,10 +48,14 @@ class VentaViewModel extends ChangeNotifier {
 
   int cantidadEnCarrito(int productoId) => _carrito[productoId]?.cantidad ?? 0;
 
+  /// Precio de venta según el costo y el margen propio del producto.
+  double precioDe(Producto producto) =>
+      pricing.precioVenta(producto.costo, producto.margen);
+
   double get total {
     var suma = 0.0;
     for (final linea in _carrito.values) {
-      suma += pricing.precioVenta(linea.producto.costo) * linea.cantidad;
+      suma += precioDe(linea.producto) * linea.cantidad;
     }
     return _redondear(suma);
   }
@@ -123,33 +128,33 @@ class VentaViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final detalles = _carrito.values.map((linea) {
-        final precio = pricing.precioVenta(linea.producto.costo);
-        return DetalleVenta(
-          productoId: linea.producto.id!,
-          nombreProducto: linea.producto.nombre,
-          cantidad: linea.cantidad,
-          precioUnitario: precio,
-          subtotal: _redondear(precio * linea.cantidad),
-        );
-      }).toList();
+      // El repositorio guarda el costo vigente y descuenta el stock en una
+      // sola transacción; si algo falla, no se escribe nada.
+      final detalles = _carrito.values
+          .map((linea) => DetalleVenta(
+                productoId: linea.producto.id!,
+                productoNombre: linea.producto.nombre,
+                cantidad: linea.cantidad,
+                precioUnitario: precioDe(linea.producto),
+                costoUnitario: linea.producto.costo,
+              ))
+          .toList();
 
-      final venta = Venta(
-        fecha: DateTime.now(),
-        total: total,
-        detalles: detalles,
-      );
-
-      await _ventaRepository.registrarVenta(venta);
+      await _ventaRepository.registrarVenta(detalles);
       _carrito.clear();
       await cargarProductos();
       return true;
-    } catch (e) {
-      if (e is StateError) {
-        _error = e.message;
-      } else {
-        _error = 'No se pudo registrar la venta. Intente de nuevo.';
-      }
+    } on StockInsuficienteException catch (e) {
+      // Recarga para mostrar el stock real (cargarProductos limpia el error).
+      await cargarProductos();
+      _error = e.toString();
+      return false;
+    } on OperacionInvalida catch (e) {
+      await cargarProductos();
+      _error = e.mensaje;
+      return false;
+    } catch (_) {
+      _error = 'No se pudo registrar la venta. Intente de nuevo.';
       return false;
     } finally {
       _guardando = false;
