@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/utils/formato.dart';
 import '../../domain/entities/producto.dart';
 import '../../domain/services/pricing_service.dart';
-import '../../core/constants/app_constants.dart';
 
 /// Tarjeta grande con nombre, costo, margen y precio de venta ya calculado.
 class ProductoCard extends StatelessWidget {
@@ -23,10 +22,10 @@ class ProductoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final precio = pricing.precioVenta(producto.costo);
-    final ganancia = pricing.ganancia(producto.costo);
-    final agotado = producto.stock == 0;
-    final stockBajo = producto.stock <= AppConstants.stockBajo;
+    final precio = pricing.precioVenta(producto.costo, producto.margen);
+    final ganancia = pricing.ganancia(producto.costo, producto.margen);
+    final agotado = producto.agotado;
+    final stockBajo = producto.stockBajo;
     final colorAlerta = agotado ? Colors.red.shade700 : Colors.orange.shade900;
 
     return Card(
@@ -108,7 +107,7 @@ class ProductoCard extends StatelessWidget {
             const Divider(height: 28, thickness: 1.5),
             _Fila(etiqueta: 'Costo', valor: Formato.moneda(producto.costo)),
             _Fila(
-              etiqueta: 'Ganancia (${pricing.margenTexto})',
+              etiqueta: 'Ganancia (${Formato.porcentaje(producto.margen)})',
               valor: Formato.moneda(ganancia),
             ),
             const SizedBox(height: 10),

@@ -3,18 +3,38 @@ import 'package:provider/provider.dart';
 
 import '../../core/utils/formato.dart';
 import '../../domain/entities/producto.dart';
+import '../../domain/repositories/producto_repository.dart';
+import '../../domain/repositories/venta_repository.dart';
+import '../viewmodels/inventario_viewmodel.dart';
 import '../viewmodels/venta_viewmodel.dart';
 
 /// Pantalla de punto de venta rápido: selecciona productos, calcula total y
-/// registra la venta descontando stock.
-class NuevaVentaScreen extends StatefulWidget {
+/// registra la venta descontando stock. Crea su propio [VentaViewModel], así
+/// se puede abrir igual desde Inicio o desde Inventario.
+class NuevaVentaScreen extends StatelessWidget {
   const NuevaVentaScreen({super.key});
 
   @override
-  State<NuevaVentaScreen> createState() => _NuevaVentaScreenState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (ctx) => VentaViewModel(
+        ctx.read<ProductoRepository>(),
+        ctx.read<VentaRepository>(),
+        ctx.read<InventarioViewModel>().pricing,
+      ),
+      child: const _NuevaVentaVista(),
+    );
+  }
 }
 
-class _NuevaVentaScreenState extends State<NuevaVentaScreen> {
+class _NuevaVentaVista extends StatefulWidget {
+  const _NuevaVentaVista();
+
+  @override
+  State<_NuevaVentaVista> createState() => _NuevaVentaVistaState();
+}
+
+class _NuevaVentaVistaState extends State<_NuevaVentaVista> {
   final _busquedaCtrl = TextEditingController();
   String _filtro = '';
 
@@ -57,6 +77,9 @@ class _NuevaVentaScreenState extends State<NuevaVentaScreen> {
     if (!mounted) return;
 
     if (ok) {
+      // El inventario y los avisos de stock bajo deben ver el nuevo stock.
+      await context.read<InventarioViewModel>().cargarProductos();
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('¡Venta guardada!', style: TextStyle(fontSize: 22)),
@@ -183,7 +206,7 @@ class _NuevaVentaScreenState extends State<NuevaVentaScreen> {
         final p = visibles[i];
         return _TarjetaProductoVenta(
           producto: p,
-          precio: vm.pricing.precioVenta(p.costo),
+          precio: vm.precioDe(p),
           cantidad: p.id == null ? 0 : vm.cantidadEnCarrito(p.id!),
           onAgregar: () => vm.agregarProducto(p),
           onQuitar: () => vm.quitarProducto(p),

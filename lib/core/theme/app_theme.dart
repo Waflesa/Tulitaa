@@ -51,7 +51,10 @@ class AppTheme {
         filled: true,
         fillColor: Colors.white,
         labelStyle: const TextStyle(fontSize: 22),
-        errorStyle: const TextStyle(fontSize: 18),
+        errorStyle: TextStyle(
+          fontSize: 18,
+          color: scheme.error,
+        ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
         border: OutlineInputBorder(

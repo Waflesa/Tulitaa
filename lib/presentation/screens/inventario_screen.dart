@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_constants.dart';
-import '../../data/database/database_helper.dart';
-import '../../data/repositories/producto_repository_impl.dart';
-import '../../data/repositories/venta_repository_impl.dart';
 import '../../domain/entities/producto.dart';
 import '../viewmodels/inventario_viewmodel.dart';
-import '../viewmodels/venta_viewmodel.dart';
 import '../widgets/producto_card.dart';
+import '../widgets/texto_ayuda.dart';
 import 'nueva_venta_screen.dart';
 import 'producto_form_screen.dart';
 
@@ -25,21 +21,12 @@ class _InventarioScreenState extends State<InventarioScreen> {
   String _filtro = '';
 
   @override
-  void initState() {
-    super.initState();
-    // Carga inicial al abrir la app.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => context.read<InventarioViewModel>().cargarProductos(),
-    );
-  }
-
-  @override
   void dispose() {
     _busquedaCtrl.dispose();
     super.dispose();
   }
 
-  /// Minúsculas y sin tildes, para que "aceite" encuentre "Aceite".
+  /// Minúsculas y sin tildes, para que "aceite" encuentre "Aceíte".
   String _normalizar(String texto) {
     const con = 'áéíóúüñ';
     const sin = 'aeiouun';
@@ -71,26 +58,6 @@ class _InventarioScreenState extends State<InventarioScreen> {
           duration: Duration(seconds: 3),
         ),
       );
-    }
-  }
-
-  Future<void> _abrirNuevaVenta() async {
-    final vmInventario = context.read<InventarioViewModel>();
-    final ventaGuardada = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider(
-          create: (_) => VentaViewModel(
-            ProductoRepositoryImpl(DatabaseHelper.instance),
-            VentaRepositoryImpl(DatabaseHelper.instance),
-            vmInventario.pricing,
-          ),
-          child: const NuevaVentaScreen(),
-        ),
-      ),
-    );
-
-    if (ventaGuardada == true && mounted) {
-      await context.read<InventarioViewModel>().cargarProductos();
     }
   }
 
@@ -143,9 +110,10 @@ class _InventarioScreenState extends State<InventarioScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-            ok ? 'Producto eliminado' : (vm.error ?? 'Ocurrió un error.'),
-            style: const TextStyle(fontSize: 22)),
+        content: ok
+            ? const Text('Producto eliminado', style: TextStyle(fontSize: 22))
+            : TextoAyuda(vm.error ?? 'Ocurrió un error.',
+                style: const TextStyle(fontSize: 22)),
       ),
     );
   }
@@ -156,13 +124,15 @@ class _InventarioScreenState extends State<InventarioScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppConstants.appName),
+        title: const Text('Inventario'),
         actions: [
           IconButton(
             tooltip: 'Nueva venta',
             iconSize: 34,
             constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
-            onPressed: _abrirNuevaVenta,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const NuevaVentaScreen()),
+            ),
             icon: const Icon(Icons.point_of_sale),
           ),
         ],
@@ -186,7 +156,7 @@ class _InventarioScreenState extends State<InventarioScreen> {
         textInputAction: TextInputAction.search,
         onChanged: (v) => setState(() => _filtro = v),
         decoration: InputDecoration(
-          hintText: 'Buscar producto',
+          hint: const TextoAyuda.pista('Buscar producto'),
           prefixIcon: const Icon(Icons.search, size: 32),
           suffixIcon: _filtro.isEmpty
               ? null
@@ -222,10 +192,16 @@ class _InventarioScreenState extends State<InventarioScreen> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(32),
-          child: Text(
-            'Todavía no hay productos.\nToque el botón verde para agregar el primero.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 24, height: 1.4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Todavía no hay productos.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 24, height: 1.4)),
+              TextoAyuda('Toque el botón verde para agregar el primero.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 24, height: 1.4)),
+            ],
           ),
         ),
       );
