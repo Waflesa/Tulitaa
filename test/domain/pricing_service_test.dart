@@ -18,7 +18,7 @@ void main() {
   });
 
   group('Punto de reorden (RF-03)', () {
-    Producto conStock(int stock) => Producto(
+    Producto conStock(double stock) => Producto(
           nombre: 'Arroz',
           categoriaId: 1,
           costo: 10,

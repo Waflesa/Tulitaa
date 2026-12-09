@@ -34,7 +34,7 @@ class MovimientoInventarioModel extends MovimientoInventario {
         compraId: map['compra_id'] as int?,
         tipo: TipoMovimiento.values.byName(map['tipo'] as String),
         origen: OrigenMovimiento.values.byName(map['origen'] as String),
-        cantidad: map['cantidad'] as int,
+        cantidad: (map['cantidad'] as num).toDouble(),
         fecha: DateTime.parse(map['fecha'] as String),
       );
 

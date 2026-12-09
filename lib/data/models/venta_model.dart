@@ -46,7 +46,7 @@ class DetalleVentaModel extends DetalleVenta {
         ventaId: map['venta_id'] as int?,
         productoId: map['producto_id'] as int,
         productoNombre: (map['producto_nombre'] as String?) ?? '',
-        cantidad: map['cantidad'] as int,
+        cantidad: (map['cantidad'] as num).toDouble(),
         precioUnitario: (map['precio_unitario'] as num).toDouble(),
         costoUnitario: (map['costo_unitario'] as num).toDouble(),
       );

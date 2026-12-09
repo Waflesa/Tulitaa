@@ -31,7 +31,7 @@ void main() {
     await carpeta.delete(recursive: true);
   });
 
-  Future<int> crearProducto({int stock = 10, String nombre = 'Arroz'}) {
+  Future<int> crearProducto({double stock = 10, String nombre = 'Arroz'}) {
     return repo.insertar(Producto(
       nombre: nombre,
       categoriaId: 1,
@@ -41,11 +41,11 @@ void main() {
     ));
   }
 
-  Future<int> stockDe(int id) async {
+  Future<double> stockDe(int id) async {
     final db = await helper.database;
     final filas = await db.query(AppConstants.tablaProductos,
         columns: ['stock'], where: 'id = ?', whereArgs: [id]);
-    return filas.first['stock'] as int;
+    return (filas.first['stock'] as num).toDouble();
   }
 
   test('base nueva: siembra categorías y activa llaves foráneas', () async {
@@ -145,8 +145,8 @@ void main() {
       'stock': 8,
       'creado_en': '2026-12-06T08:00:00.000',
     });
-    await v2.insert('ventas',
-        {'id': 1, 'fecha': '2026-12-06T10:00:00.000', 'total': 48.0});
+    await v2.insert(
+        'ventas', {'id': 1, 'fecha': '2026-12-06T10:00:00.000', 'total': 48.0});
     await v2.insert('detalle_ventas', {
       'venta_id': 1,
       'producto_id': 3,
@@ -170,8 +170,8 @@ void main() {
     expect(detalles.single['costo_unitario'], 20.0);
     final movimientos = await db.query(AppConstants.tablaMovimientos);
     expect(movimientos.single['tipo'], 'salida');
-    final viejas = await db.query('sqlite_master',
-        where: 'name LIKE ?', whereArgs: ['previo_%']);
+    final viejas = await db
+        .query('sqlite_master', where: 'name LIKE ?', whereArgs: ['previo_%']);
     expect(viejas, isEmpty);
   });
 
@@ -199,10 +199,31 @@ void main() {
     expect(await db.query(AppConstants.tablaMovimientos), isEmpty);
   });
 
+  test('el inventario conserva y descuenta cantidades fraccionarias', () async {
+    final id = await crearProducto(stock: 2.75);
+    final db = await helper.database;
+
+    await helper.transaccion((txn) => const MovimientosDao().registrar(
+          txn,
+          MovimientoInventario(
+            productoId: id,
+            tipo: TipoMovimiento.salida,
+            origen: OrigenMovimiento.venta,
+            cantidad: 1.25,
+            fecha: DateTime.now(),
+          ),
+        ));
+
+    expect(await stockDe(id), 1.5);
+    final movimiento = await db.query(AppConstants.tablaMovimientos);
+    expect((movimiento.single['cantidad'] as num).toDouble(), 1.25);
+  });
+
   test('si falla una línea, se revierte toda la transacción', () async {
     final arroz = await crearProducto(stock: 10);
     final azucar = await crearProducto(stock: 1, nombre: 'Azúcar');
-    MovimientoInventario salida(int id, int cantidad) => MovimientoInventario(
+    MovimientoInventario salida(int id, double cantidad) =>
+        MovimientoInventario(
           productoId: id,
           tipo: TipoMovimiento.salida,
           origen: OrigenMovimiento.venta,

@@ -47,7 +47,7 @@ class MovimientosDao {
       throw StockInsuficienteException(
         productoId: movimiento.productoId,
         productoNombre: filas.first['nombre'] as String,
-        disponible: filas.first['stock'] as int,
+        disponible: (filas.first['stock'] as num).toDouble(),
         solicitado: movimiento.cantidad,
       );
     }

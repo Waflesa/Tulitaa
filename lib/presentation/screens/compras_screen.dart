@@ -78,7 +78,9 @@ class _ComprasScreenState extends State<ComprasScreen> {
                                 '${Formato.fecha(compra.fecha)} · ${Formato.moneda(compra.total)}'),
                             for (final linea in compra.detalles)
                               Text(
-                                  '${linea.cantidad} × ${linea.productoNombre} · ${Formato.moneda(linea.costoUnitario)} c/u'),
+                                  '${Formato.cantidad(linea.cantidad)} × '
+                                  '${linea.productoNombre} · '
+                                  '${Formato.moneda(linea.costoUnitario)} c/u'),
                             if (recepcion != null)
                               Text('Recibida el ${Formato.fecha(recepcion)}')
                             else ...[

@@ -48,7 +48,10 @@ class CompraProveedorViewModel extends ChangeNotifier {
                 productoId: linea.productoId,
                 productoNombre: linea.nombre,
                 cantidad: linea.cantidad,
-                costoUnitario: linea.unitario / 100)
+                costoUnitario: linea.unitario / 100,
+                total: linea.totalCentavos == null
+                    ? null
+                    : linea.totalCentavos! / 100)
         ],
       ),
       recibida: recibida,

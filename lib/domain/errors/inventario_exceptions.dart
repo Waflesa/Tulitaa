@@ -3,8 +3,8 @@
 class StockInsuficienteException implements Exception {
   final int productoId;
   final String productoNombre;
-  final int disponible;
-  final int solicitado;
+  final double disponible;
+  final double solicitado;
 
   const StockInsuficienteException({
     required this.productoId,
@@ -13,9 +13,13 @@ class StockInsuficienteException implements Exception {
     required this.solicitado,
   });
 
+  /// Muestra 4 en vez de 4.0 y conserva los decimales de las libras.
+  String _cantidad(double valor) =>
+      valor == valor.roundToDouble() ? '${valor.toInt()}' : '$valor';
+
   @override
   String toString() => 'No hay suficiente $productoNombre: '
-      'quedan $disponible y se pidieron $solicitado.';
+      'quedan ${_cantidad(disponible)} y se pidieron ${_cantidad(solicitado)}.';
 }
 
 /// Se lanza al intentar eliminar un producto que ya tiene ventas, compras

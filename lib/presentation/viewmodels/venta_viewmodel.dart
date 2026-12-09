@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/utils/formato.dart';
 import '../../domain/entities/operacion.dart';
 import '../../domain/entities/producto.dart';
 import '../../domain/entities/venta.dart';
@@ -11,11 +12,11 @@ import '../../domain/services/pricing_service.dart';
 /// Línea temporal del carrito antes de confirmar la venta.
 class LineaCarrito {
   final Producto producto;
-  final int cantidad;
+  final double cantidad;
 
   const LineaCarrito({required this.producto, required this.cantidad});
 
-  LineaCarrito copyWith({int? cantidad}) =>
+  LineaCarrito copyWith({double? cantidad}) =>
       LineaCarrito(producto: producto, cantidad: cantidad ?? this.cantidad);
 }
 
@@ -46,7 +47,8 @@ class VentaViewModel extends ChangeNotifier {
   String? get error => _error;
   bool get carritoVacio => _carrito.isEmpty;
 
-  int cantidadEnCarrito(int productoId) => _carrito[productoId]?.cantidad ?? 0;
+  double cantidadEnCarrito(int productoId) =>
+      _carrito[productoId]?.cantidad ?? 0;
 
   /// Precio de venta según el costo y el margen propio del producto.
   double precioDe(Producto producto) =>
@@ -60,8 +62,8 @@ class VentaViewModel extends ChangeNotifier {
     return _redondear(suma);
   }
 
-  int get totalArticulos =>
-      _carrito.values.fold(0, (suma, linea) => suma + linea.cantidad);
+  double get totalArticulos =>
+      _carrito.values.fold(0.0, (suma, linea) => suma + linea.cantidad);
 
   Future<void> cargarProductos() async {
     _cargando = true;
@@ -86,8 +88,14 @@ class VentaViewModel extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    // Si queda menos de una unidad/libra, se agrega solo lo disponible.
+    final restante = producto.stock - actual;
+    final paso = restante >= 1 ? 1.0 : restante;
     _error = null;
-    _carrito[producto.id!] = LineaCarrito(producto: producto, cantidad: actual + 1);
+    _carrito[producto.id!] = LineaCarrito(
+      producto: producto,
+      cantidad: _redondearCantidad(actual + paso),
+    );
     notifyListeners();
   }
 
@@ -96,11 +104,36 @@ class VentaViewModel extends ChangeNotifier {
     final actual = cantidadEnCarrito(producto.id!);
     if (actual <= 0) return;
     _error = null;
-    if (actual == 1) {
+    final paso = actual >= 1 ? 1.0 : actual;
+    final nueva = _redondearCantidad(actual - paso);
+    if (nueva <= 0) {
       _carrito.remove(producto.id!);
     } else {
-      _carrito[producto.id!] = LineaCarrito(producto: producto, cantidad: actual - 1);
+      _carrito[producto.id!] =
+          LineaCarrito(producto: producto, cantidad: nueva);
     }
+    notifyListeners();
+  }
+
+  /// Fija una cantidad exacta, por ejemplo 1,5 libras de un grano.
+  void establecerCantidad(Producto producto, double cantidad) {
+    if (producto.id == null) return;
+    final nueva = _redondearCantidad(cantidad);
+    if (nueva <= 0) {
+      _carrito.remove(producto.id!);
+      _error = null;
+      notifyListeners();
+      return;
+    }
+    if (nueva > producto.stock) {
+      _error = 'Solo hay ${Formato.cantidad(producto.stock)} disponibles '
+          'de "${producto.nombre}".';
+      notifyListeners();
+      return;
+    }
+    _error = null;
+    _carrito[producto.id!] =
+        LineaCarrito(producto: producto, cantidad: nueva);
     notifyListeners();
   }
 
@@ -179,4 +212,6 @@ class VentaViewModel extends ChangeNotifier {
   }
 
   double _redondear(double valor) => (valor * 100).roundToDouble() / 100;
+
+  double _redondearCantidad(double valor) => _redondear(valor);
 }

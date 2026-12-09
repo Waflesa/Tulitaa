@@ -26,7 +26,41 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
   int? _categoriaId;
   bool _guardando = false;
 
+  /// Si está activo, el costo escrito es el total del lote y se divide entre
+  /// la cantidad para obtener el costo por unidad o libra.
+  bool _porLote = false;
+
   bool get _editando => widget.producto != null;
+
+  double? get _costoIngresado => _leerCosto(_costoCtrl.text);
+  double? get _stockLeido =>
+      Formato.leerCantidad(_stockCtrl.text, permitirCero: true);
+
+  /// Costo por unidad que se guardará en la base de datos.
+  double? get _costoUnitario {
+    final costo = _costoIngresado;
+    if (costo == null) return null;
+    if (!_porLote) return costo;
+    final stock = _stockLeido;
+    if (stock == null || stock <= 0) return null;
+    return Formato.redondear(costo / stock);
+  }
+
+  /// Al cambiar de modo se convierte el valor escrito para no perderlo.
+  void _cambiarModoLote(bool valor) {
+    final costo = _costoIngresado;
+    final stock = _stockLeido;
+    setState(() {
+      if (costo != null && stock != null && stock > 0) {
+        final convertido = valor ? costo * stock : costo / stock;
+        _costoCtrl.text = convertido.toStringAsFixed(2);
+      } else {
+        // Sin cantidad no se puede convertir: se pide escribir el valor.
+        _costoCtrl.clear();
+      }
+      _porLote = valor;
+    });
+  }
 
   @override
   void initState() {
@@ -35,7 +69,7 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
     if (p != null) {
       _nombreCtrl.text = p.nombre;
       _costoCtrl.text = p.costo.toString();
-      _stockCtrl.text = p.stock.toString();
+      _stockCtrl.text = Formato.cantidad(p.stock);
       _categoriaId = p.categoriaId;
     }
   }
@@ -58,8 +92,10 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
     final vm = context.read<InventarioViewModel>();
     setState(() => _guardando = true);
 
-    final costo = _leerCosto(_costoCtrl.text)!;
-    final stock = int.parse(_stockCtrl.text.trim());
+    final costoIngresado = _leerCosto(_costoCtrl.text)!;
+    final stock = Formato.leerCantidad(_stockCtrl.text, permitirCero: true)!;
+    final costo =
+        _porLote ? Formato.redondear(costoIngresado / stock) : costoIngresado;
     final ok = _editando
         ? await vm.actualizarProducto(
             widget.producto!,
@@ -132,19 +168,39 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Costo de compra (C\$)',
-                    hint: TextoAyuda.pista('Ej: 18.50'),
+                  decoration: InputDecoration(
+                    labelText: _porLote
+                        ? 'Costo total del lote (C\$)'
+                        : 'Costo de compra por unidad/libra (C\$)',
+                    hint:
+                        TextoAyuda.pista(_porLote ? 'Ej: 200.00' : 'Ej: 8.33'),
                   ),
                   errorBuilder: TextoAyuda.validacion,
                   validator: (v) {
                     final costo = _leerCosto(v ?? '');
                     if (costo == null) return 'Escriba el costo con números';
                     if (costo <= 0) return 'El costo debe ser mayor que cero';
+                    if (_porLote) {
+                      final stock = _stockLeido;
+                      if (stock == null || stock <= 0) {
+                        return 'Escriba primero la cantidad del lote';
+                      }
+                      if (Formato.redondear(costo / stock) <= 0) {
+                        return 'El total es demasiado bajo para esa cantidad';
+                      }
+                    }
                     return null;
                   },
                 ),
-                const SizedBox(height: 20),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('El costo es el total del lote'),
+                  subtitle: const Text(
+                      'Ejemplo: 24 unidades por C\$200. Se guarda C\$8.33 por unidad.'),
+                  value: _porLote,
+                  onChanged: _cambiarModoLote,
+                ),
+                const SizedBox(height: 8),
                 DropdownButtonFormField<int>(
                   initialValue: _categoriaId,
                   isExpanded: true,
@@ -163,30 +219,39 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                 TextFormField(
                   controller: _stockCtrl,
                   style: const TextStyle(fontSize: 24),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
                   textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                    labelText: 'Cantidad en stock',
-                    hint: TextoAyuda.pista('Ej: 24'),
+                  decoration: InputDecoration(
+                    labelText: _porLote
+                        ? 'Cantidad del lote (unidades o libras)'
+                        : 'Cantidad en stock (unidades o libras)',
+                    hint: const TextoAyuda.pista('Ej: 24, 100 o 1,5'),
                   ),
                   errorBuilder: TextoAyuda.validacion,
                   validator: (v) {
-                    final n = int.tryParse((v ?? '').trim());
+                    final n = Formato.leerCantidad(v ?? '',
+                        permitirCero: true);
                     if (n == null) return 'Escriba la cantidad con números';
                     if (n < 0) return 'La cantidad no puede ser negativa';
+                    if (_porLote && n <= 0) {
+                      return 'Para un lote, la cantidad debe ser mayor que cero';
+                    }
                     return null;
                   },
                 ),
                 const SizedBox(height: 24),
 
                 // Vista previa en vivo del precio de venta.
-                ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: _costoCtrl,
-                  builder: (_, valor, __) {
-                    final costo = _leerCosto(valor.text);
-                    final texto = (costo != null && costo > 0)
-                        ? Formato.moneda(pricing.precioVenta(costo, margen))
+                AnimatedBuilder(
+                  animation: Listenable.merge([_costoCtrl, _stockCtrl]),
+                  builder: (_, __) {
+                    final unitario = _costoUnitario;
+                    final texto = (unitario != null && unitario > 0)
+                        ? Formato.moneda(pricing.precioVenta(unitario, margen))
                         : '—';
                     return Container(
                       padding: const EdgeInsets.all(18),
@@ -196,6 +261,16 @@ class _ProductoFormScreenState extends State<ProductoFormScreen> {
                       ),
                       child: Column(
                         children: [
+                          if (_porLote) ...[
+                            Text(
+                              unitario != null && unitario > 0
+                                  ? 'Costo por unidad/libra: ${Formato.moneda(unitario)}'
+                                  : 'Escriba el total y la cantidad del lote.',
+                              style: tema.textTheme.bodyLarge,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 10),
+                          ],
                           Text(
                             'Precio de venta (+${Formato.porcentaje(margen)})',
                             style: tema.textTheme.bodyLarge,

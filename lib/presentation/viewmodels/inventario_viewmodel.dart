@@ -45,7 +45,7 @@ class InventarioViewModel extends ChangeNotifier {
     required String nombre,
     required double costo,
     required int categoriaId,
-    required int stock,
+    required double stock,
   }) async {
     try {
       await _repositorio.insertar(Producto(
@@ -71,7 +71,7 @@ class InventarioViewModel extends ChangeNotifier {
     required String nombre,
     required double costo,
     required int categoriaId,
-    required int stock,
+    required double stock,
   }) async {
     try {
       final editado = original.copyWith(

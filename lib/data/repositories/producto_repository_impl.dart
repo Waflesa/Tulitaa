@@ -62,7 +62,7 @@ class ProductoRepositoryImpl implements ProductoRepository {
   /// No cambia el stock: eso se hace con [ajustarStock] para que quede
   /// registrado el movimiento.
   @override
-  Future<int> actualizar(Producto producto, {int? stockContado}) async {
+  Future<int> actualizar(Producto producto, {double? stockContado}) async {
     final datos = ProductoModel.fromEntity(producto).toMap()
       ..remove('id')
       ..remove('stock');
@@ -111,13 +111,13 @@ class ProductoRepositoryImpl implements ProductoRepository {
   }
 
   @override
-  Future<void> ajustarStock(Producto producto, int stockContado) => _dbHelper
+  Future<void> ajustarStock(Producto producto, double stockContado) => _dbHelper
       .transaccion((txn) => _ajustarStock(txn, producto, stockContado));
 
   Future<void> _ajustarStock(
     Transaction txn,
     Producto producto,
-    int stockContado,
+    double stockContado,
   ) async {
     if (stockContado < 0) {
       throw ArgumentError.value(stockContado, 'stockContado', 'negativo');
@@ -128,7 +128,8 @@ class ProductoRepositoryImpl implements ProductoRepository {
       where: 'id = ?',
       whereArgs: [producto.id],
     );
-    final diferencia = stockContado - (filas.first['stock'] as int);
+    final diferencia =
+        stockContado - (filas.first['stock'] as num).toDouble();
     if (diferencia == 0) return;
 
     await _movimientos.registrar(

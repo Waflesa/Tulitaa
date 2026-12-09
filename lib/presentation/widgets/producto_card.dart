@@ -69,7 +69,8 @@ class ProductoCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '${producto.categoria}  •  En stock: ${producto.stock}',
+              '${producto.categoria}  •  '
+              'En stock: ${Formato.cantidad(producto.stock)}',
               style: tema.textTheme.bodyMedium
                   ?.copyWith(color: Colors.grey.shade800),
             ),
@@ -92,7 +93,8 @@ class ProductoCard extends StatelessWidget {
                       child: Text(
                         agotado
                             ? 'AGOTADO'
-                            : '¡POCO STOCK! Quedan ${producto.stock}',
+                            : '¡POCO STOCK! Quedan '
+                                '${Formato.cantidad(producto.stock)}',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 20,

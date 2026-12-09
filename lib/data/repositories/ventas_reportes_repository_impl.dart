@@ -26,14 +26,14 @@ class VentasReportesRepositoryImpl
       throw const OperacionInvalida('Agregue al menos un producto.');
     }
     if (detalles
-        .any((linea) => linea.cantidad < 1 || linea.cantidad > 1000000)) {
+        .any((linea) => linea.cantidad <= 0 || linea.cantidad > 1000000)) {
       throw const OperacionInvalida('Revise las cantidades de la venta.');
     }
     final momento = fecha ?? DateTime.now();
     return _database.transaccion((txn) async {
       final ventaId = await txn.insert(AppConstants.tablaVentas,
           VentaModel.toMap(Venta(fecha: momento, total: 0)));
-      var total = 0;
+      var total = 0.0;
       for (final linea in detalles) {
         final productos = await txn.query(
           AppConstants.tablaProductos,
@@ -77,7 +77,7 @@ class VentasReportesRepositoryImpl
             ));
         total += centavos * linea.cantidad;
       }
-      await txn.update(AppConstants.tablaVentas, {'total': total / 100},
+      await txn.update(AppConstants.tablaVentas, {'total': total.round() / 100},
           where: 'id = ?', whereArgs: [ventaId]);
       return ventaId;
     });
@@ -137,10 +137,10 @@ class VentasReportesRepositoryImpl
       desde: desde,
       hasta: hasta,
       cantidadVentas: fila['cantidad'] as int,
-      ingresos: (fila['ingresos'] as int) / 100,
-      costoVendido: (fila['costo'] as int) / 100,
-      compras: (fila['compras'] as int) / 100,
-      pagos: (fila['pagos'] as int) / 100,
+      ingresos: (fila['ingresos'] as num).toDouble() / 100,
+      costoVendido: (fila['costo'] as num).toDouble() / 100,
+      compras: (fila['compras'] as num).toDouble() / 100,
+      pagos: (fila['pagos'] as num).toDouble() / 100,
     );
   }
 

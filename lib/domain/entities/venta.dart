@@ -20,7 +20,7 @@ class DetalleVenta {
   final int? ventaId;
   final int productoId;
   final String productoNombre; // solo lectura, para mostrar
-  final int cantidad;
+  final double cantidad; // puede ser fraccionaria (libras)
   final double precioUnitario;
   final double costoUnitario;
 

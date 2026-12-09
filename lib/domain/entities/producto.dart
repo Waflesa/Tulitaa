@@ -15,7 +15,7 @@ class Producto {
 
   final double costo; // costo vigente (el de la última compra)
   final double margen; // recargo sobre el costo: 0.20 o 0.30
-  final int stock;
+  final double stock; // admite libras fraccionarias, por ejemplo 1.5
   final int stockMinimo; // punto de reorden (RF-03)
   final DateTime creadoEn;
 
@@ -32,7 +32,7 @@ class Producto {
     required this.creadoEn,
   });
 
-  bool get agotado => stock == 0;
+  bool get agotado => stock <= 0;
 
   /// Verdadero cuando el stock llegó al punto de reorden (incluye agotado).
   bool get stockBajo => stock <= stockMinimo;
@@ -44,7 +44,7 @@ class Producto {
     int? proveedorId,
     double? costo,
     double? margen,
-    int? stock,
+    double? stock,
     int? stockMinimo,
   }) {
     return Producto(

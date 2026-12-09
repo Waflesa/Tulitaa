@@ -7,14 +7,23 @@ class LineaOperacion {
     required this.nombre,
     required this.cantidad,
     required this.unitario,
+    this.totalCentavos,
   });
 
   final int productoId;
   final String nombre;
-  final int cantidad;
+
+  /// Puede ser fraccionaria: 1.5 libras de un grano, por ejemplo.
+  final double cantidad;
+
+  /// Costo por unidad (o por libra) en centavos.
   final int unitario;
 
-  int get subtotal => cantidad * unitario;
+  /// Total real de la línea cuando se compró un lote. Si es null, el total
+  /// se calcula como [cantidad] × [unitario].
+  final int? totalCentavos;
+
+  int get subtotal => totalCentavos ?? (cantidad * unitario).round();
 }
 
 class OperacionInvalida implements Exception {

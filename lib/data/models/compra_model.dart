@@ -51,6 +51,7 @@ class DetalleCompraModel extends DetalleCompra {
     super.productoNombre,
     required super.cantidad,
     required super.costoUnitario,
+    super.total,
   });
 
   /// Acepta la columna opcional `producto_nombre` obtenida con un JOIN.
@@ -60,8 +61,9 @@ class DetalleCompraModel extends DetalleCompra {
         compraId: map['compra_id'] as int?,
         productoId: map['producto_id'] as int,
         productoNombre: (map['producto_nombre'] as String?) ?? '',
-        cantidad: map['cantidad'] as int,
+        cantidad: (map['cantidad'] as num).toDouble(),
         costoUnitario: (map['costo_unitario'] as num).toDouble(),
+        total: (map['subtotal'] as num?)?.toDouble(),
       );
 
   static Map<String, Object?> toMap(DetalleCompra d, int compraId) => {

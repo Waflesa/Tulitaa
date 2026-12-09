@@ -27,8 +27,12 @@ class DetalleCompra {
   final int? compraId;
   final int productoId;
   final String productoNombre; // solo lectura, para mostrar
-  final int cantidad;
+  final double cantidad; // puede ser fraccionaria (libras)
   final double costoUnitario;
+
+  /// Total real de la línea cuando se compró por lote. Si es null, se usa
+  /// [cantidad] × [costoUnitario].
+  final double? total;
 
   const DetalleCompra({
     this.id,
@@ -37,7 +41,8 @@ class DetalleCompra {
     this.productoNombre = '',
     required this.cantidad,
     required this.costoUnitario,
+    this.total,
   });
 
-  double get subtotal => cantidad * costoUnitario;
+  double get subtotal => total ?? cantidad * costoUnitario;
 }

@@ -54,7 +54,8 @@ class OperacionesRepositoryImpl implements CompraProveedorRepository {
     final db = await _database.database;
     final filas = await db.rawQuery('''
       SELECT c.*, p.nombre AS proveedor_nombre, d.id AS detalle_id,
-        d.producto_id, d.cantidad, d.costo_unitario, i.nombre AS producto_nombre
+        d.producto_id, d.cantidad, d.costo_unitario, d.subtotal,
+        i.nombre AS producto_nombre
       FROM ${AppConstants.tablaCompras} c
       JOIN ${AppConstants.tablaProveedores} p ON p.id = c.proveedor_id
       LEFT JOIN ${AppConstants.tablaDetallesCompra} d ON d.compra_id = c.id
@@ -94,12 +95,11 @@ class OperacionesRepositoryImpl implements CompraProveedorRepository {
       final id = await txn.insert(AppConstants.tablaCompras, {
         ...CompraModel.toMap(compra),
         'fecha_recepcion': null,
-        'total': compra.detalles.fold<int>(
-                0,
-                (suma, detalle) =>
-                    suma +
-                    detalle.cantidad * (detalle.costoUnitario * 100).round()) /
-            100,
+        // Se usa el subtotal de la línea para conservar el total exacto del
+        // lote (por ejemplo, 24 unidades por C$200), aunque el costo unitario
+        // se redondee a centavos.
+        'total': compra.detalles
+            .fold<double>(0, (suma, detalle) => suma + detalle.subtotal),
       });
       for (final detalle in compra.detalles) {
         await txn.insert(AppConstants.tablaDetallesCompra,

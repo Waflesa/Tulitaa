@@ -265,7 +265,7 @@ class DatabaseHelper {
         costo         REAL    NOT NULL CHECK (costo > 0),
         margen        REAL    NOT NULL DEFAULT 0.20
                       CHECK (margen IN (0.20, 0.30)),
-        stock         INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+        stock         REAL    NOT NULL DEFAULT 0 CHECK (stock >= 0),
         stock_minimo  INTEGER NOT NULL DEFAULT ${AppConstants.stockBajo}
                       CHECK (stock_minimo >= 0),
         creado_en     TEXT    NOT NULL
@@ -285,7 +285,7 @@ class DatabaseHelper {
                          REFERENCES ${AppConstants.tablaVentas}(id),
         producto_id      INTEGER NOT NULL
                          REFERENCES ${AppConstants.tablaProductos}(id),
-        cantidad         INTEGER NOT NULL CHECK (cantidad > 0),
+        cantidad         REAL    NOT NULL CHECK (cantidad > 0),
         precio_unitario  REAL    NOT NULL CHECK (precio_unitario >= 0),
         costo_unitario   REAL    NOT NULL CHECK (costo_unitario >= 0)
       )
@@ -308,7 +308,7 @@ class DatabaseHelper {
                         REFERENCES ${AppConstants.tablaCompras}(id),
         producto_id     INTEGER NOT NULL
                         REFERENCES ${AppConstants.tablaProductos}(id),
-        cantidad        INTEGER NOT NULL CHECK (cantidad > 0),
+        cantidad        REAL    NOT NULL CHECK (cantidad > 0),
         costo_unitario  REAL    NOT NULL CHECK (costo_unitario > 0),
         subtotal        REAL    NOT NULL CHECK (subtotal >= 0)
       )
@@ -336,7 +336,7 @@ class DatabaseHelper {
         tipo         TEXT    NOT NULL CHECK (tipo IN ('entrada', 'salida')),
         origen       TEXT    NOT NULL
                      CHECK (origen IN ('venta', 'compra', 'ajuste')),
-        cantidad     INTEGER NOT NULL CHECK (cantidad > 0),
+        cantidad     REAL    NOT NULL CHECK (cantidad > 0),
         fecha        TEXT    NOT NULL
       )
     ''');

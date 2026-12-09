@@ -37,7 +37,7 @@ class ProductoModel extends Producto {
         proveedorId: map['proveedor_id'] as int?,
         costo: (map['costo'] as num).toDouble(),
         margen: (map['margen'] as num).toDouble(),
-        stock: map['stock'] as int,
+        stock: (map['stock'] as num).toDouble(),
         stockMinimo: map['stock_minimo'] as int,
         creadoEn: DateTime.parse(map['creado_en'] as String),
       );

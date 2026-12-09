@@ -12,7 +12,7 @@ class MovimientoInventario {
   final int? compraId; // solo si origen = compra
   final TipoMovimiento tipo;
   final OrigenMovimiento origen;
-  final int cantidad; // siempre positiva; el tipo indica el sentido
+  final double cantidad; // siempre positiva; el tipo indica el sentido
   final DateTime fecha;
 
   const MovimientoInventario({

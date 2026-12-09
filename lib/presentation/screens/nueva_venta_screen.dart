@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formato.dart';
@@ -207,9 +208,11 @@ class _NuevaVentaVistaState extends State<_NuevaVentaVista> {
         return _TarjetaProductoVenta(
           producto: p,
           precio: vm.precioDe(p),
-          cantidad: p.id == null ? 0 : vm.cantidadEnCarrito(p.id!),
+          cantidad: p.id == null ? 0.0 : vm.cantidadEnCarrito(p.id!),
           onAgregar: () => vm.agregarProducto(p),
           onQuitar: () => vm.quitarProducto(p),
+          onCambiarCantidad: (cantidad) =>
+              vm.establecerCantidad(p, cantidad),
         );
       },
     );
@@ -231,7 +234,7 @@ class _NuevaVentaVistaState extends State<_NuevaVentaVista> {
             children: [
               Expanded(
                 child: Text(
-                  'Artículos: ${vm.totalArticulos}',
+                  'Cantidad: ${Formato.cantidad(vm.totalArticulos)}',
                   style: tema.textTheme.bodyLarge,
                 ),
               ),
@@ -260,9 +263,10 @@ class _NuevaVentaVistaState extends State<_NuevaVentaVista> {
 class _TarjetaProductoVenta extends StatelessWidget {
   final Producto producto;
   final double precio;
-  final int cantidad;
+  final double cantidad;
   final VoidCallback onAgregar;
   final VoidCallback onQuitar;
+  final ValueChanged<double> onCambiarCantidad;
 
   const _TarjetaProductoVenta({
     required this.producto,
@@ -270,7 +274,18 @@ class _TarjetaProductoVenta extends StatelessWidget {
     required this.cantidad,
     required this.onAgregar,
     required this.onQuitar,
+    required this.onCambiarCantidad,
   });
+
+  /// Abre un cuadro para escribir una cantidad exacta, por ejemplo 1,5 libras.
+  Future<void> _editarCantidad(BuildContext context) async {
+    final nueva = await showDialog<double>(
+      context: context,
+      builder: (_) =>
+          _DialogoCantidad(producto: producto, cantidadActual: cantidad),
+    );
+    if (nueva != null) onCambiarCantidad(nueva);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +305,8 @@ class _TarjetaProductoVenta extends StatelessWidget {
             Text(producto.nombre, style: tema.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              '${Formato.moneda(precio)}  ·  Stock: ${producto.stock}',
+              '${Formato.moneda(precio)}  ·  '
+              'Stock: ${Formato.cantidad(producto.stock)}',
               style: tema.textTheme.bodyLarge?.copyWith(
                 color: agotado ? Colors.red.shade700 : Colors.grey.shade800,
               ),
@@ -303,14 +319,37 @@ class _TarjetaProductoVenta extends StatelessWidget {
                   etiqueta: 'Quitar',
                   onPressed: cantidad > 0 ? onQuitar : null,
                 ),
-                Container(
-                  width: 72,
-                  alignment: Alignment.center,
-                  child: Text(
-                    '$cantidad',
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
+                Semantics(
+                  button: true,
+                  label: 'Cantidad ${Formato.cantidad(cantidad)}. '
+                      'Tocar para escribir otra cantidad.',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => _editarCantidad(context),
+                    child: Container(
+                      width: 86,
+                      height: 64,
+                      alignment: Alignment.center,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            Formato.cantidad(cantidad),
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Text(
+                            'EDITAR',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.blueGrey,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -373,6 +412,90 @@ class _BotonCantidad extends StatelessWidget {
         ),
         child: Icon(icono, size: 34, semanticLabel: etiqueta),
       ),
+    );
+  }
+}
+
+/// Cuadro para escribir una cantidad exacta, incluidas fracciones de libra.
+class _DialogoCantidad extends StatefulWidget {
+  final Producto producto;
+  final double cantidadActual;
+
+  const _DialogoCantidad({
+    required this.producto,
+    required this.cantidadActual,
+  });
+
+  @override
+  State<_DialogoCantidad> createState() => _DialogoCantidadState();
+}
+
+class _DialogoCantidadState extends State<_DialogoCantidad> {
+  late final _cantidadCtrl = TextEditingController(
+      text: Formato.cantidad(widget.cantidadActual));
+  String? _error;
+
+  @override
+  void dispose() {
+    _cantidadCtrl.dispose();
+    super.dispose();
+  }
+
+  void _aceptar() {
+    final cantidad = Formato.leerCantidad(_cantidadCtrl.text);
+    if (cantidad == null) {
+      setState(() => _error = 'Escriba una cantidad mayor que cero.');
+      return;
+    }
+    if (cantidad > widget.producto.stock) {
+      setState(() => _error = 'Solo hay '
+          '${Formato.cantidad(widget.producto.stock)} disponibles.');
+      return;
+    }
+    Navigator.of(context).pop(cantidad);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Cantidad de ${widget.producto.nombre}'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _cantidadCtrl,
+            autofocus: true,
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+            ],
+            onSubmitted: (_) => _aceptar(),
+            style: const TextStyle(fontSize: 26),
+            decoration: InputDecoration(
+              labelText: 'Cantidad (unidades o libras)',
+              hintText: 'Ej: 1,5',
+              errorText: _error,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Disponible: ${Formato.cantidad(widget.producto.stock)}',
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('CANCELAR'),
+        ),
+        FilledButton(
+          onPressed: _aceptar,
+          child: const Text('PONER'),
+        ),
+      ],
     );
   }
 }

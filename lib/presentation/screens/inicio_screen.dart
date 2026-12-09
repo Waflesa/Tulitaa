@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/formato.dart';
 import '../../domain/entities/producto.dart';
 import '../viewmodels/inicio_viewmodel.dart';
 import '../widgets/texto_ayuda.dart';
@@ -175,8 +176,9 @@ class _InicioScreenState extends State<InicioScreen> {
     );
   }
 
-  String _textoAlerta(Producto p) =>
-      p.agotado ? '${p.nombre}: AGOTADO' : '${p.nombre}: quedan ${p.stock}';
+  String _textoAlerta(Producto p) => p.agotado
+      ? '${p.nombre}: AGOTADO'
+      : '${p.nombre}: quedan ${Formato.cantidad(p.stock)}';
 }
 
 /// Recuadro de color con un título y, opcionalmente, una lista corta.

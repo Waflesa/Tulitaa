@@ -15,12 +15,12 @@ abstract class ProductoRepository {
 
   /// Actualiza el producto. Si se incluye un conteo, registra el ajuste dentro
   /// de la misma transacción.
-  Future<int> actualizar(Producto producto, {int? stockContado});
+  Future<int> actualizar(Producto producto, {double? stockContado});
 
   /// Lanza [ProductoConMovimientosException] si el producto tiene historial.
   Future<int> eliminar(Producto producto);
 
   /// Corrige el stock por conteo físico y registra un movimiento de
   /// origen "ajuste" en la misma transacción (CU-04).
-  Future<void> ajustarStock(Producto producto, int stockContado);
+  Future<void> ajustarStock(Producto producto, double stockContado);
 }
